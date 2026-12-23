@@ -171,18 +171,100 @@
       background: var(--primary-soft);
     }
 
-    .nav-bar {
+    .nav-shell {
+      position: relative;
       max-width: 1120px;
       margin: 0 auto;
+    }
+
+    .nav-bar {
       padding: 0 16px 10px;
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      scroll-behavior: smooth;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .nav-bar::-webkit-scrollbar {
       display: none;
+    }
+
+    .nav-fade {
+      position: absolute;
+      top: 0;
+      bottom: 8px;
+      width: 44px;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 4;
+    }
+
+    .nav-fade.visible {
+      opacity: 1;
+    }
+
+    .nav-fade.left {
+      left: 0;
+      justify-content: flex-start;
+      padding-left: 6px;
+      background: linear-gradient(to right, var(--surface) 58%, transparent);
+    }
+
+    .nav-fade.right {
+      right: 0;
+      justify-content: flex-end;
+      padding-right: 6px;
+      background: linear-gradient(to left, var(--surface) 58%, transparent);
+    }
+
+    .nav-scroll-btn {
+      pointer-events: auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .nav-scroll-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .nav-track {
+      height: 3px;
+      margin: 0 16px 6px;
+      border-radius: 999px;
+      background: var(--border-soft);
+      overflow: hidden;
+      display: none;
+    }
+
+    .nav-track.visible {
+      display: block;
+    }
+
+    .nav-thumb {
+      height: 100%;
+      width: 35%;
+      border-radius: 999px;
+      background: var(--primary);
+      opacity: 0.55;
+      transition: transform 0.1s linear;
     }
 
     .tab-btn {
@@ -710,15 +792,25 @@
       </div>
     </div>
 
-    <nav class="nav-bar" role="tablist" aria-label="Modul Kalkulator">
+    <div class="nav-shell">
+      <div class="nav-fade left" id="navFadeLeft">
+        <button type="button" class="nav-scroll-btn" id="navScrollLeft" aria-label="Geser tab ke kiri">‹</button>
+      </div>
+      <nav class="nav-bar" id="navBar" role="tablist" aria-label="Modul Kalkulator">
       <button type="button" class="tab-btn active" data-tab="converter" role="tab" aria-selected="true">Konversi Satuan</button>
       <button type="button" class="tab-btn" data-tab="pump" role="tab" aria-selected="false">Pompa &amp; Hidrolika</button>
       <button type="button" class="tab-btn" data-tab="pipe-sizing" role="tab" aria-selected="false">Sizing Pipa</button>
       <button type="button" class="tab-btn" data-tab="comp-air" role="tab" aria-selected="false">Udara Tekan</button>
       <button type="button" class="tab-btn" data-tab="pipe-table" role="tab" aria-selected="false">Tabel ASME B36.10M</button>
       <button type="button" class="tab-btn" data-tab="flange-table" role="tab" aria-selected="false">Flange B16.5</button>
+      <button type="button" class="tab-btn" data-tab="steam-table" role="tab" aria-selected="false">Steam Table</button>
       <button type="button" class="tab-btn" data-tab="thermal-elec" role="tab" aria-selected="false">Termal &amp; Listrik</button>
-    </nav>
+      </nav>
+      <div class="nav-fade right" id="navFadeRight">
+        <button type="button" class="nav-scroll-btn" id="navScrollRight" aria-label="Geser tab ke kanan">›</button>
+      </div>
+      <div class="nav-track" id="navTrack" aria-hidden="true"><div class="nav-thumb" id="navThumb"></div></div>
+    </div>
   </header>
 
   <main class="container">
@@ -1336,6 +1428,7 @@
                 <th>Dia. Stud (in)</th>
                 <th id="thFlangeLen">Pjg Stud RF (mm)</th>
                 <th>Kunci Nut (AF)</th>
+                <th>Torsi B7 (N·m)</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -1344,7 +1437,178 @@
         </div>
 
         <div class="note-box">
-          <strong>Catatan Lapangan:</strong> Jumlah mur (Heavy Hex Nut, ASTM A194 Gr. 2H) = 2× jumlah stud bolt per sambungan flange. Panjang stud di atas untuk Raised Face (RF) 1/16" (1.6 mm) standar Class 150 &amp; 300.
+          <strong>Catatan Lapangan:</strong> Jumlah mur (Heavy Hex Nut, ASTM A194 Gr. 2H) = 2× jumlah stud bolt per sambungan flange. Panjang stud untuk Raised Face (RF) 1/16" (1.6 mm). Kolom Torsi B7 mengikuti pengaturan target yield &amp; pelumas di kartu bawah.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tabel Torsi Pengencangan Stud Bolt (ASTM A193 Gr. B7)</h2>
+            <p class="card-sub">Perhitungan T = K · D · F berbasis Yield Strength B7 = 105,000 psi (ASME B1.1 UNC / 8UN) dan urutan 3-pass ASME PCC-1.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="pill-row" id="torqueYieldPills" style="margin-bottom: 0;">
+            <button type="button" class="pill" data-yield="0.40">40% Yield (42 ksi)</button>
+            <button type="button" class="pill active" data-yield="0.50">50% Yield (52.5 ksi)</button>
+            <button type="button" class="pill" data-yield="0.60">60% Yield (63 ksi)</button>
+          </div>
+          <div class="pill-row" id="torqueKPills" style="margin-bottom: 0;">
+            <button type="button" class="pill" data-k="0.12">Anti-Seize / Moly (K=0.12)</button>
+            <button type="button" class="pill active" data-k="0.16">Oli Mesin / Std (K=0.16)</button>
+            <button type="button" class="pill" data-k="0.20">Kering / Dry (K=0.20)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dia. Stud (Ulir)</th>
+                <th>Kunci Nut</th>
+                <th>Preload F (kN)</th>
+                <th>Pass 1 (30%)</th>
+                <th>Pass 2 (60%)</th>
+                <th>Final 100% (N·m)</th>
+                <th>Final (ft-lb)</th>
+              </tr>
+            </thead>
+            <tbody id="torqueTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="note-box">
+          <strong>Urutan Pengencangan (ASME PCC-1):</strong> Lakukan pola silang (<em>star pattern</em>) bertahap 30% → 60% → 100%, dilanjutkan 1 putaran cek melingkar (<em>rotational pass</em>) pada 100% torsi. Nilai bersifat acuan umum; selalu verifikasi terhadap batas kompresi gasket.
+        </div>
+      </div>
+    </section>
+
+        <!-- TAB 4C: SATURATED STEAM TABLE (IAPWS-IF97) -->
+    <section id="panel-steam-table" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Interpolator Saturated Steam (IAPWS-IF97)</h2>
+              <p class="card-sub">Cari sifat uap jenuh dari tekanan atau temperatur, termasuk beban kalor laten &amp; laju volumetrik.</p>
+            </div>
+          </div>
+
+          <div class="pill-row" id="steamModePills">
+            <button type="button" class="pill active" data-mode="press">Input Tekanan (P)</button>
+            <button type="button" class="pill" data-mode="temp">Input Temperatur (T)</button>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field" id="steamPressField">
+              <label for="steamPressVal">Tekanan Steam</label>
+              <div class="input-group">
+                <input type="number" id="steamPressVal" value="8.0" min="-0.95" max="158" step="0.1">
+                <select id="steamPressBasis" aria-label="Basis tekanan steam">
+                  <option value="barg" selected>barg (gauge)</option>
+                  <option value="bara">bara (abs)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" id="steamTempField" style="display: none;">
+              <label for="steamTempVal">Temperatur Saturasi (T<sub>sat</sub>)</label>
+              <div class="input-group">
+                <input type="number" id="steamTempVal" value="175" min="7" max="347" step="1">
+                <span class="unit-tag">°C</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="steamQuality">Dryness Fraction (x) <span class="hint">1.0 = uap kering</span></label>
+              <div class="input-group">
+                <input type="number" id="steamQuality" value="1.00" min="0" max="1" step="0.01">
+                <span class="unit-tag">x</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="steamFlow">Laju Massa Steam (ṁ) <span class="hint">opsional</span></label>
+              <div class="input-group">
+                <input type="number" id="steamFlow" value="1000" min="0" step="50">
+                <span class="unit-tag">kg/h</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <strong>Catatan Basis Tekanan:</strong> 0 barg = 1.01325 bara (T<sub>sat</sub> ≈ 99.97°C). Rentang interpolasi: 0.01 – 160 bara (7°C – 347°C) berdasarkan data standar IAPWS-IF97.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Sifat Termodinamika Saturated Steam</h2>
+              <p class="card-sub" id="steamStateSubtitle">9.01 bara (8.00 barg) · x = 1.00</p>
+            </div>
+            <button type="button" class="copy-mini" id="copySteamSummary">Salin Hasil</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label">Temperatur Saturasi</div>
+              <div class="kpi-value" id="outSteamTsat">-</div>
+              <div class="kpi-sub" id="outSteamPress">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Kalor Laten (h<sub>fg</sub>)</div>
+              <div class="kpi-value" id="outSteamHfg">-</div>
+              <div class="kpi-sub" id="outSteamDuty">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Entalpi (h<sub>f</sub> / h<sub>g</sub>)</div>
+              <div class="kpi-value" id="outSteamHg">-</div>
+              <div class="kpi-sub" id="outSteamHf">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Vol. Spesifik &amp; Densitas</div>
+              <div class="kpi-value" id="outSteamVg">-</div>
+              <div class="kpi-sub" id="outSteamRho">-</div>
+            </div>
+          </div>
+
+          <div class="note-box" id="outSteamVolFlow">
+            Laju volumetrik uap kering pada 1,000 kg/h: — m³/h.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tabel Referensi Saturated Steam (IAPWS-IF97)</h2>
+            <p class="card-sub">Klik tombol <strong>Pilih</strong> pada baris mana pun untuk langsung mengisi kalkulator di atas.</p>
+          </div>
+          <div style="min-width: 220px;">
+            <input type="text" id="steamSearch" class="standalone-input" placeholder="Cari tekanan (bar) atau suhu (°C)...">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>P (bara)</th>
+                <th>P (barg)</th>
+                <th>T<sub>sat</sub> (°C)</th>
+                <th>h<sub>f</sub> (kJ/kg)</th>
+                <th>h<sub>fg</sub> (kJ/kg)</th>
+                <th>h<sub>g</sub> (kJ/kg)</th>
+                <th>v<sub>g</sub> (m³/kg)</th>
+                <th>ρ<sub>g</sub> (kg/m³)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="steamTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1515,6 +1779,51 @@
       ];
 
       // Data terverifikasi ASME B16.5 Class 150 & 300 (in) + ASME B18.2.2 Heavy Hex Nut AF
+      // Data ulir & luas penampang tarik ASME B1.1 (UNC <=1", 8UN >=1-1/8") untuk ASTM A193 Gr. B7 (Sy = 105,000 psi)
+      const B7_BOLT_SPECS = [
+        { dia: '1/2',   dIn: 0.500, tpi: 13, thread: '1/2"-13 UNC'  },
+        { dia: '5/8',   dIn: 0.625, tpi: 11, thread: '5/8"-11 UNC'  },
+        { dia: '3/4',   dIn: 0.750, tpi: 10, thread: '3/4"-10 UNC'  },
+        { dia: '7/8',   dIn: 0.875, tpi: 9,  thread: '7/8"-9 UNC'   },
+        { dia: '1',     dIn: 1.000, tpi: 8,  thread: '1"-8 UNC'     },
+        { dia: '1-1/8', dIn: 1.125, tpi: 8,  thread: '1-1/8"-8 UN'  },
+        { dia: '1-1/4', dIn: 1.250, tpi: 8,  thread: '1-1/4"-8 UN'  },
+        { dia: '1-1/2', dIn: 1.500, tpi: 8,  thread: '1-1/2"-8 UN'  }
+      ];
+
+      // Data terverifikasi IAPWS-IF97 Saturated Steam Table (bar abs, °C, kJ/kg, m³/kg)
+      const STEAM_TABLE = [
+        { p: 0.01,    t: 6.97,   hf: 29.3,   hfg: 2484.4, hg: 2513.7, vg: 129.18330 },
+        { p: 0.02,    t: 17.50,  hf: 73.4,   hfg: 2459.5, hg: 2532.9, vg: 66.98963  },
+        { p: 0.05,    t: 32.88,  hf: 137.8,  hfg: 2423.0, hg: 2560.8, vg: 28.18631  },
+        { p: 0.10,    t: 45.81,  hf: 191.8,  hfg: 2392.1, hg: 2583.9, vg: 14.67056  },
+        { p: 0.20,    t: 60.06,  hf: 251.4,  hfg: 2357.5, hg: 2608.9, vg: 7.64815   },
+        { p: 0.50,    t: 81.32,  hf: 340.5,  hfg: 2304.7, hg: 2645.2, vg: 3.24015   },
+        { p: 1.00,    t: 99.61,  hf: 417.4,  hfg: 2257.5, hg: 2674.9, vg: 1.69402   },
+        { p: 1.01325, t: 99.97,  hf: 419.0,  hfg: 2256.5, hg: 2675.5, vg: 1.67330   },
+        { p: 1.50,    t: 111.35, hf: 467.1,  hfg: 2226.0, hg: 2693.1, vg: 1.15936   },
+        { p: 2.00,    t: 120.21, hf: 504.7,  hfg: 2201.6, hg: 2706.2, vg: 0.88574   },
+        { p: 3.00,    t: 133.53, hf: 561.5,  hfg: 2163.4, hg: 2724.9, vg: 0.60579   },
+        { p: 4.00,    t: 143.61, hf: 604.7,  hfg: 2133.3, hg: 2738.1, vg: 0.46239   },
+        { p: 5.00,    t: 151.84, hf: 640.2,  hfg: 2107.9, hg: 2748.1, vg: 0.37480   },
+        { p: 6.00,    t: 158.83, hf: 670.5,  hfg: 2085.6, hg: 2756.1, vg: 0.31558   },
+        { p: 8.00,    t: 170.41, hf: 721.0,  hfg: 2047.3, hg: 2768.3, vg: 0.24033   },
+        { p: 10.00,   t: 179.89, hf: 762.7,  hfg: 2014.4, hg: 2777.1, vg: 0.19435   },
+        { p: 12.00,   t: 187.96, hf: 798.5,  hfg: 1985.3, hg: 2783.8, vg: 0.16325   },
+        { p: 15.00,   t: 198.30, hf: 844.7,  hfg: 1946.3, hg: 2791.0, vg: 0.13170   },
+        { p: 20.00,   t: 212.38, hf: 908.6,  hfg: 1889.8, hg: 2798.4, vg: 0.09958   },
+        { p: 25.00,   t: 223.96, hf: 962.0,  hfg: 1840.1, hg: 2802.0, vg: 0.07995   },
+        { p: 30.00,   t: 233.86, hf: 1008.4, hfg: 1794.9, hg: 2803.3, vg: 0.06666   },
+        { p: 40.00,   t: 250.36, hf: 1087.4, hfg: 1713.5, hg: 2800.9, vg: 0.04978   },
+        { p: 50.00,   t: 263.94, hf: 1154.5, hfg: 1639.7, hg: 2794.2, vg: 0.03945   },
+        { p: 60.00,   t: 275.59, hf: 1213.7, hfg: 1570.8, hg: 2784.6, vg: 0.03245   },
+        { p: 80.00,   t: 295.01, hf: 1317.1, hfg: 1441.5, hg: 2758.6, vg: 0.02353   },
+        { p: 100.00,  t: 311.00, hf: 1407.9, hfg: 1317.6, hg: 2725.5, vg: 0.01803   },
+        { p: 120.00,  t: 324.68, hf: 1491.3, hfg: 1194.3, hg: 2685.6, vg: 0.01427   },
+        { p: 140.00,  t: 336.67, hf: 1570.9, hfg: 1067.2, hg: 2638.1, vg: 0.01149   },
+        { p: 160.00,  t: 347.36, hf: 1649.7, hfg: 931.1,  hg: 2580.8, vg: 0.00931   }
+      ];
+
       const NUT_WRENCH_MAP = {
         '1/2':   { inStr: '7/8"',    mm: 22 },
         '5/8':   { inStr: '1-1/16"', mm: 27 },
@@ -1670,7 +1979,11 @@
         lastPumpSummary: '',
         npshCfg: 'flooded',
         flangeCls: '150',
-        flangeUnit: 'mm'
+        flangeUnit: 'mm',
+        torqueYield: 0.50,
+        torqueK: 0.16,
+        steamMode: 'press',
+        lastSteamSummary: ''
       };
 
       function safeNum(val, fallback) {
@@ -1767,8 +2080,44 @@
       }
 
       tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          if (btn.scrollIntoView) {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
       });
+
+      const navBarEl = document.getElementById('navBar');
+      const navFadeLeft = document.getElementById('navFadeLeft');
+      const navFadeRight = document.getElementById('navFadeRight');
+      const navTrack = document.getElementById('navTrack');
+      const navThumb = document.getElementById('navThumb');
+
+      function updateNavScrollIndicators() {
+        const maxScroll = navBarEl.scrollWidth - navBarEl.clientWidth;
+        const hasOverflow = maxScroll > 6;
+        navFadeLeft.classList.toggle('visible', hasOverflow && navBarEl.scrollLeft > 4);
+        navFadeRight.classList.toggle('visible', hasOverflow && navBarEl.scrollLeft < maxScroll - 4);
+        navTrack.classList.toggle('visible', hasOverflow);
+        if (hasOverflow) {
+          const thumbPct = Math.max(18, (navBarEl.clientWidth / navBarEl.scrollWidth) * 100);
+          const ratio = navBarEl.scrollLeft / maxScroll;
+          const travelPct = (100 - thumbPct) * ratio;
+          navThumb.style.width = thumbPct.toFixed(1) + '%';
+          navThumb.style.transform = 'translateX(' + (travelPct / thumbPct * 100).toFixed(1) + '%)';
+        }
+      }
+
+      document.getElementById('navScrollLeft').addEventListener('click', () => {
+        navBarEl.scrollBy({ left: -220, behavior: 'smooth' });
+      });
+      document.getElementById('navScrollRight').addEventListener('click', () => {
+        navBarEl.scrollBy({ left: 220, behavior: 'smooth' });
+      });
+      navBarEl.addEventListener('scroll', updateNavScrollIndicators, { passive: true });
+      window.addEventListener('resize', updateNavScrollIndicators);
+      updateNavScrollIndicators();
 
       // ============================================================
       // 5. MODUL 1: KONVERSI SATUAN
@@ -2202,7 +2551,10 @@
       calcNpsh();
       populateAirPipeSelect();
       calcCompAir();
+      renderTorqueTable();
       renderFlangeTable();
+      calcSteamLookup();
+      renderSteamTable();
         });
       });
 
@@ -2484,6 +2836,7 @@
             '<td>' + r.dia + '"</td>' +
             '<td>' + lenVal + '</td>' +
             '<td>' + wrenchTxt + '</td>' +
+            '<td><strong>' + Math.round(calcB7Torque(r.dia).tNm) + '</strong></td>' +
             '<td><button type="button" class="btn-sm">Salin</button></td>';
           tr.querySelector('.btn-sm').addEventListener('click', () => {
             const spec = 'Flange NPS ' + r.nps + '" (DN ' + r.dn + ') ASME B16.5 Cl.' + state.flangeCls + ' RF: ' +
@@ -2496,6 +2849,201 @@
       }
 
       flangeSearchEl.addEventListener('input', renderFlangeTable);
+
+      // ============================================================
+      // 9E. MODUL TORSI BAUT FLANGE (ASTM A193 GR. B7)
+      // ============================================================
+      function calcB7Torque(diaKey) {
+        const spec = B7_BOLT_SPECS.find(b => b.dia === diaKey) || B7_BOLT_SPECS[0];
+        const syPsi = 105000;
+        const atIn2 = 0.7854 * Math.pow(spec.dIn - (0.9743 / spec.tpi), 2);
+        const preloadLbf = state.torqueYield * syPsi * atIn2;
+        const preloadKn = preloadLbf * 0.00444822;
+        const tFtLb = (state.torqueK * spec.dIn * preloadLbf) / 12;
+        const tNm = tFtLb * 1.355818;
+        return { spec, preloadKn, tFtLb, tNm };
+      }
+
+      document.querySelectorAll('#torqueYieldPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#torqueYieldPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.torqueYield = parseFloat(pill.dataset.yield) || 0.50;
+          renderTorqueTable();
+          renderFlangeTable();
+        });
+      });
+
+      document.querySelectorAll('#torqueKPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#torqueKPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.torqueK = parseFloat(pill.dataset.k) || 0.16;
+          renderTorqueTable();
+          renderFlangeTable();
+        });
+      });
+
+      function renderTorqueTable() {
+        const tbody = document.getElementById('torqueTableBody');
+        tbody.innerHTML = '';
+        B7_BOLT_SPECS.forEach(b => {
+          const res = calcB7Torque(b.dia);
+          const wrench = NUT_WRENCH_MAP[b.dia] || { inStr: '-', mm: 0 };
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + b.thread + '</strong></td>' +
+            '<td>' + wrench.mm + ' mm (' + wrench.inStr + ')</td>' +
+            '<td>' + fmt(res.preloadKn, '1') + '</td>' +
+            '<td>' + Math.round(res.tNm * 0.30) + ' N·m</td>' +
+            '<td>' + Math.round(res.tNm * 0.60) + ' N·m</td>' +
+            '<td><strong>' + Math.round(res.tNm) + ' N·m</strong></td>' +
+            '<td>' + Math.round(res.tFtLb) + ' ft-lb</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ============================================================
+      // 9F. MODUL SATURATED STEAM TABLE (IAPWS-IF97)
+      // ============================================================
+      document.querySelectorAll('#steamModePills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#steamModePills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.steamMode = pill.dataset.mode;
+          document.getElementById('steamPressField').style.display = state.steamMode === 'press' ? '' : 'none';
+          document.getElementById('steamTempField').style.display = state.steamMode === 'temp' ? '' : 'none';
+          calcSteamLookup();
+        });
+      });
+
+      function interpolateSteamByPressure(pAbs) {
+        const pClamped = Math.min(160, Math.max(0.01, pAbs));
+        let lo = STEAM_TABLE[0];
+        let hi = STEAM_TABLE[STEAM_TABLE.length - 1];
+        for (let i = 0; i < STEAM_TABLE.length - 1; i++) {
+          if (pClamped >= STEAM_TABLE[i].p && pClamped <= STEAM_TABLE[i + 1].p) {
+            lo = STEAM_TABLE[i];
+            hi = STEAM_TABLE[i + 1];
+            break;
+          }
+        }
+        const frac = hi.p === lo.p ? 0 : (Math.log(pClamped) - Math.log(lo.p)) / (Math.log(hi.p) - Math.log(lo.p));
+        const lerp = (a, b) => a + frac * (b - a);
+        const vg = Math.exp(lerp(Math.log(lo.vg), Math.log(hi.vg)));
+        const hf = lerp(lo.hf, hi.hf);
+        const hg = lerp(lo.hg, hi.hg);
+        return { p: pClamped, t: lerp(lo.t, hi.t), hf, hfg: hg - hf, hg, vg };
+      }
+
+      function interpolateSteamByTemp(tempC) {
+        const tClamped = Math.min(347.36, Math.max(6.97, tempC));
+        let lo = STEAM_TABLE[0];
+        let hi = STEAM_TABLE[STEAM_TABLE.length - 1];
+        for (let i = 0; i < STEAM_TABLE.length - 1; i++) {
+          if (tClamped >= STEAM_TABLE[i].t && tClamped <= STEAM_TABLE[i + 1].t) {
+            lo = STEAM_TABLE[i];
+            hi = STEAM_TABLE[i + 1];
+            break;
+          }
+        }
+        const frac = hi.t === lo.t ? 0 : (tClamped - lo.t) / (hi.t - lo.t);
+        const lerp = (a, b) => a + frac * (b - a);
+        const p = Math.exp(lerp(Math.log(lo.p), Math.log(hi.p)));
+        const vg = Math.exp(lerp(Math.log(lo.vg), Math.log(hi.vg)));
+        const hf = lerp(lo.hf, hi.hf);
+        const hg = lerp(lo.hg, hi.hg);
+        return { p, t: tClamped, hf, hfg: hg - hf, hg, vg };
+      }
+
+      function calcSteamLookup() {
+        const x = Math.min(1, Math.max(0, safeNum(document.getElementById('steamQuality').value, 1)));
+        const massKgh = Math.max(0, safeNum(document.getElementById('steamFlow').value, 1000));
+        let st;
+        if (state.steamMode === 'press') {
+          const pVal = safeNum(document.getElementById('steamPressVal').value, 8);
+          const basis = document.getElementById('steamPressBasis').value;
+          const pAbs = basis === 'barg' ? (pVal + 1.01325) : pVal;
+          st = interpolateSteamByPressure(pAbs);
+        } else {
+          const tVal = safeNum(document.getElementById('steamTempVal').value, 175);
+          st = interpolateSteamByTemp(tVal);
+        }
+
+        const pBarg = st.p - 1.01325;
+        const hMix = st.hf + x * st.hfg;
+        const rhoG = st.vg > 0 ? 1 / st.vg : 0;
+        const dutyKw = (massKgh * x * st.hfg) / 3600;
+        const volM3h = massKgh * x * st.vg;
+
+        document.getElementById('steamStateSubtitle').textContent =
+          fmt(st.p, '2') + ' bara (' + fmt(pBarg, '2') + ' barg) · x = ' + x.toFixed(2);
+        document.getElementById('outSteamTsat').textContent = fmt(st.t, '2') + ' °C';
+        document.getElementById('outSteamPress').textContent = fmt(pBarg, '2') + ' barg / ' + fmt(st.p, '2') + ' bara';
+        document.getElementById('outSteamHfg').textContent = fmt(st.hfg, '1') + ' kJ/kg';
+        document.getElementById('outSteamDuty').textContent = 'Kalor laten: ' + fmt(dutyKw, '1') + ' kW';
+        document.getElementById('outSteamHg').textContent = fmt(hMix, '1') + ' kJ/kg';
+        document.getElementById('outSteamHf').textContent = 'hf ' + fmt(st.hf, '1') + ' · hg ' + fmt(st.hg, '1');
+        document.getElementById('outSteamVg').textContent = fmt(st.vg, '4') + ' m³/kg';
+        document.getElementById('outSteamRho').textContent = 'ρ_g = ' + fmt(rhoG, '3') + ' kg/m³';
+        document.getElementById('outSteamVolFlow').textContent =
+          'Pada laju massa ' + fmt(massKgh, '0') + ' kg/h (x=' + x.toFixed(2) + '): Beban kalor laten ≈ ' +
+          fmt(dutyKw, '1') + ' kW · Laju volumetrik uap ≈ ' + fmt(volM3h, '1') + ' m³/h.';
+
+        state.lastSteamSummary =
+          'Saturated Steam ' + fmt(pBarg, '2') + ' barg (' + fmt(st.p, '2') + ' bara): Tsat=' + fmt(st.t, '2') +
+          ' C, hf=' + fmt(st.hf, '1') + ', hfg=' + fmt(st.hfg, '1') + ', hg=' + fmt(st.hg, '1') +
+          ' kJ/kg, vg=' + fmt(st.vg, '4') + ' m3/kg (rho=' + fmt(rhoG, '3') + ' kg/m3)';
+      }
+
+      ['steamPressVal', 'steamPressBasis', 'steamTempVal', 'steamQuality', 'steamFlow'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcSteamLookup);
+        el.addEventListener('change', calcSteamLookup);
+      });
+
+      document.getElementById('copySteamSummary').addEventListener('click', () => {
+        copyText(state.lastSteamSummary);
+      });
+
+      const steamSearchEl = document.getElementById('steamSearch');
+      function renderSteamTable() {
+        const q = (steamSearchEl.value || '').trim().toLowerCase();
+        const tbody = document.getElementById('steamTableBody');
+        tbody.innerHTML = '';
+        STEAM_TABLE.forEach(row => {
+          const pBarg = row.p - 1.01325;
+          const rhoG = 1 / row.vg;
+          const txt = (row.p + ' ' + pBarg.toFixed(2) + ' ' + row.t).toLowerCase();
+          if (q && !txt.includes(q)) return;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + row.p + '</strong></td>' +
+            '<td>' + pBarg.toFixed(2) + '</td>' +
+            '<td>' + row.t.toFixed(2) + '</td>' +
+            '<td>' + row.hf.toFixed(1) + '</td>' +
+            '<td>' + row.hfg.toFixed(1) + '</td>' +
+            '<td>' + row.hg.toFixed(1) + '</td>' +
+            '<td>' + row.vg.toFixed(4) + '</td>' +
+            '<td>' + rhoG.toFixed(3) + '</td>' +
+            '<td><button type="button" class="btn-sm">Pilih</button></td>';
+          tr.querySelector('.btn-sm').addEventListener('click', () => {
+            state.steamMode = 'press';
+            document.querySelectorAll('#steamModePills .pill').forEach(p => {
+              p.classList.toggle('active', p.dataset.mode === 'press');
+            });
+            document.getElementById('steamPressField').style.display = '';
+            document.getElementById('steamTempField').style.display = 'none';
+            document.getElementById('steamPressBasis').value = 'bara';
+            document.getElementById('steamPressVal').value = String(row.p);
+            calcSteamLookup();
+            showToast('Dimuat: Steam ' + row.p + ' bara (' + row.t + '°C)');
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      steamSearchEl.addEventListener('input', renderSteamTable);
 
       // ============================================================
       // 10. INISIALISASI AWAL

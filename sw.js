@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utilicalc-pwa-v1';
+const CACHE_NAME = 'utilicalc-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
