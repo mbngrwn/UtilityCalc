@@ -177,8 +177,22 @@
       margin: 0 auto;
     }
 
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px 10px;
+    }
+
+    .nav-viewport {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
     .nav-bar {
-      padding: 0 16px 10px;
+      padding: 0 4px;
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -194,14 +208,12 @@
     .nav-fade {
       position: absolute;
       top: 0;
-      bottom: 8px;
-      width: 44px;
-      display: flex;
-      align-items: center;
+      bottom: 0;
+      width: 22px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease;
-      z-index: 4;
+      z-index: 2;
     }
 
     .nav-fade.visible {
@@ -210,20 +222,17 @@
 
     .nav-fade.left {
       left: 0;
-      justify-content: flex-start;
-      padding-left: 6px;
-      background: linear-gradient(to right, var(--surface) 58%, transparent);
+      background: linear-gradient(to right, var(--surface) 25%, transparent);
     }
 
     .nav-fade.right {
       right: 0;
-      justify-content: flex-end;
-      padding-right: 6px;
-      background: linear-gradient(to left, var(--surface) 58%, transparent);
+      background: linear-gradient(to left, var(--surface) 25%, transparent);
     }
 
     .nav-scroll-btn {
-      pointer-events: auto;
+      display: none;
+      flex-shrink: 0;
       width: 28px;
       height: 28px;
       border-radius: 999px;
@@ -231,13 +240,16 @@
       background: var(--surface);
       color: var(--primary);
       box-shadow: var(--shadow);
-      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       font-size: 1rem;
       font-weight: 700;
       line-height: 1;
+    }
+
+    .nav-scroll-btn.visible {
+      display: inline-flex;
     }
 
     .nav-scroll-btn:hover {
@@ -503,9 +515,22 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    .kpi-grid:has(> .kpi:nth-child(3):last-child) > .kpi:first-child {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 520px) {
+      .kpi-grid:has(> .kpi:nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpi-grid:has(> .kpi:nth-child(3):last-child) > .kpi:first-child {
+        grid-column: auto;
+      }
     }
 
     .kpi {
@@ -653,6 +678,16 @@
       overflow-x: auto;
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-sm);
+      -webkit-overflow-scrolling: touch;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .table-wrap.can-scroll-right {
+      box-shadow: inset -14px 0 12px -12px rgba(15, 23, 42, 0.24);
+    }
+
+    [data-theme="dark"] .table-wrap.can-scroll-right {
+      box-shadow: inset -14px 0 12px -12px rgba(0, 0, 0, 0.55);
     }
 
     table {
@@ -685,12 +720,54 @@
       text-align: left;
     }
 
+    .table-wrap th:first-child,
+    .table-wrap td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    .table-wrap th:first-child {
+      z-index: 3;
+      background: var(--surface-alt);
+    }
+
+    .table-wrap td:first-child {
+      background: var(--surface);
+    }
+
+    .table-wrap.can-scroll-left th:first-child,
+    .table-wrap.can-scroll-left td:first-child {
+      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.16);
+    }
+
+    [data-theme="dark"] .table-wrap.can-scroll-left th:first-child,
+    [data-theme="dark"] .table-wrap.can-scroll-left td:first-child {
+      box-shadow: 4px 0 8px -4px rgba(0, 0, 0, 0.45);
+    }
+
     tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    .table-wrap tbody tr:hover td:first-child {
       background: var(--surface-alt);
     }
 
     tbody tr.row-active {
       background: var(--primary-soft);
+    }
+
+    .table-wrap tbody tr.row-active td:first-child {
+      background: var(--primary-soft);
+    }
+
+    @media (max-width: 600px) {
+      .table-wrap th,
+      .table-wrap td {
+        padding: 7px 8px;
+        font-size: 0.76rem;
+      }
     }
 
     .btn-sm {
@@ -793,20 +870,22 @@
     </div>
 
     <div class="nav-shell">
-      <div class="nav-fade left" id="navFadeLeft">
+      <div class="nav-row">
         <button type="button" class="nav-scroll-btn" id="navScrollLeft" aria-label="Geser tab ke kiri">‹</button>
-      </div>
-      <nav class="nav-bar" id="navBar" role="tablist" aria-label="Modul Kalkulator">
-      <button type="button" class="tab-btn active" data-tab="converter" role="tab" aria-selected="true">Konversi Satuan</button>
-      <button type="button" class="tab-btn" data-tab="pump" role="tab" aria-selected="false">Pompa &amp; Hidrolika</button>
-      <button type="button" class="tab-btn" data-tab="pipe-sizing" role="tab" aria-selected="false">Sizing Pipa</button>
-      <button type="button" class="tab-btn" data-tab="comp-air" role="tab" aria-selected="false">Udara Tekan</button>
-      <button type="button" class="tab-btn" data-tab="pipe-table" role="tab" aria-selected="false">Tabel ASME B36.10M</button>
-      <button type="button" class="tab-btn" data-tab="flange-table" role="tab" aria-selected="false">Flange B16.5</button>
-      <button type="button" class="tab-btn" data-tab="steam-table" role="tab" aria-selected="false">Steam Table</button>
-      <button type="button" class="tab-btn" data-tab="thermal-elec" role="tab" aria-selected="false">Termal &amp; Listrik</button>
-      </nav>
-      <div class="nav-fade right" id="navFadeRight">
+        <div class="nav-viewport">
+          <nav class="nav-bar" id="navBar" role="tablist" aria-label="Modul Kalkulator">
+          <button type="button" class="tab-btn active" data-tab="converter" role="tab" aria-selected="true">Konversi Satuan</button>
+          <button type="button" class="tab-btn" data-tab="pump" role="tab" aria-selected="false">Pompa &amp; Hidrolika</button>
+          <button type="button" class="tab-btn" data-tab="pipe-sizing" role="tab" aria-selected="false">Sizing Pipa</button>
+          <button type="button" class="tab-btn" data-tab="comp-air" role="tab" aria-selected="false">Udara Tekan</button>
+          <button type="button" class="tab-btn" data-tab="pipe-table" role="tab" aria-selected="false">Tabel ASME B36.10M</button>
+          <button type="button" class="tab-btn" data-tab="flange-table" role="tab" aria-selected="false">Flange B16.5</button>
+          <button type="button" class="tab-btn" data-tab="steam-table" role="tab" aria-selected="false">Steam Table</button>
+          <button type="button" class="tab-btn" data-tab="thermal-elec" role="tab" aria-selected="false">Termal &amp; Listrik</button>
+          </nav>
+          <div class="nav-fade left" id="navFadeLeft" aria-hidden="true"></div>
+          <div class="nav-fade right" id="navFadeRight" aria-hidden="true"></div>
+        </div>
         <button type="button" class="nav-scroll-btn" id="navScrollRight" aria-label="Geser tab ke kanan">›</button>
       </div>
       <div class="nav-track" id="navTrack" aria-hidden="true"><div class="nav-thumb" id="navThumb"></div></div>
@@ -2091,14 +2170,20 @@
       const navBarEl = document.getElementById('navBar');
       const navFadeLeft = document.getElementById('navFadeLeft');
       const navFadeRight = document.getElementById('navFadeRight');
+      const navScrollLeftBtn = document.getElementById('navScrollLeft');
+      const navScrollRightBtn = document.getElementById('navScrollRight');
       const navTrack = document.getElementById('navTrack');
       const navThumb = document.getElementById('navThumb');
 
       function updateNavScrollIndicators() {
         const maxScroll = navBarEl.scrollWidth - navBarEl.clientWidth;
         const hasOverflow = maxScroll > 6;
-        navFadeLeft.classList.toggle('visible', hasOverflow && navBarEl.scrollLeft > 4);
-        navFadeRight.classList.toggle('visible', hasOverflow && navBarEl.scrollLeft < maxScroll - 4);
+        const showLeft = hasOverflow && navBarEl.scrollLeft > 4;
+        const showRight = hasOverflow && navBarEl.scrollLeft < maxScroll - 4;
+        navFadeLeft.classList.toggle('visible', showLeft);
+        navFadeRight.classList.toggle('visible', showRight);
+        navScrollLeftBtn.classList.toggle('visible', showLeft);
+        navScrollRightBtn.classList.toggle('visible', showRight);
         navTrack.classList.toggle('visible', hasOverflow);
         if (hasOverflow) {
           const thumbPct = Math.max(18, (navBarEl.clientWidth / navBarEl.scrollWidth) * 100);
@@ -2109,15 +2194,37 @@
         }
       }
 
-      document.getElementById('navScrollLeft').addEventListener('click', () => {
+      navScrollLeftBtn.addEventListener('click', () => {
         navBarEl.scrollBy({ left: -220, behavior: 'smooth' });
       });
-      document.getElementById('navScrollRight').addEventListener('click', () => {
+      navScrollRightBtn.addEventListener('click', () => {
         navBarEl.scrollBy({ left: 220, behavior: 'smooth' });
       });
       navBarEl.addEventListener('scroll', updateNavScrollIndicators, { passive: true });
       window.addEventListener('resize', updateNavScrollIndicators);
       updateNavScrollIndicators();
+
+      const tableWraps = document.querySelectorAll('.table-wrap');
+      function updateTableScrollCue(wrap) {
+        const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+        const hasOverflow = maxScroll > 4;
+        wrap.classList.toggle('can-scroll-left', hasOverflow && wrap.scrollLeft > 4);
+        wrap.classList.toggle('can-scroll-right', hasOverflow && wrap.scrollLeft < maxScroll - 4);
+      }
+      function updateAllTableScrollCues() {
+        tableWraps.forEach(updateTableScrollCue);
+      }
+      tableWraps.forEach(wrap => {
+        wrap.addEventListener('scroll', () => updateTableScrollCue(wrap), { passive: true });
+        if (window.MutationObserver) {
+          new MutationObserver(() => updateTableScrollCue(wrap)).observe(wrap, { childList: true, subtree: true });
+        }
+      });
+      window.addEventListener('resize', updateAllTableScrollCues);
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => requestAnimationFrame(updateAllTableScrollCues));
+      });
+      requestAnimationFrame(updateAllTableScrollCues);
 
       // ============================================================
       // 5. MODUL 1: KONVERSI SATUAN
