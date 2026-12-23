@@ -2777,13 +2777,6 @@
           document.getElementById('elecInputUnit').textContent = isKw2Amp ? 'kW' : 'A';
           document.getElementById('elecInputVal').value = isKw2Amp ? '30' : '50';
           calcElec();
-      calcNpsh();
-      populateAirPipeSelect();
-      calcCompAir();
-      renderTorqueTable();
-      renderFlangeTable();
-      calcSteamLookup();
-      renderSteamTable();
         });
       });
 
@@ -3486,11 +3479,11 @@
 
       function renderSteamCurve(st) {
         const svg = document.getElementById('steamCurveSvg');
-        if (!svg || !STEAM_DATA || STEAM_DATA.length < 2) return;
-        const pMin = STEAM_DATA[0].p;
-        const pMax = STEAM_DATA[STEAM_DATA.length - 1].p;
-        const tMin = Math.floor(STEAM_DATA[0].t / 10) * 10;
-        const tMax = Math.ceil(STEAM_DATA[STEAM_DATA.length - 1].t / 10) * 10;
+        if (!svg || !STEAM_TABLE || STEAM_TABLE.length < 2) return;
+        const pMin = STEAM_TABLE[0].p;
+        const pMax = STEAM_TABLE[STEAM_TABLE.length - 1].p;
+        const tMin = Math.floor(STEAM_TABLE[0].t / 10) * 10;
+        const tMax = Math.ceil(STEAM_TABLE[STEAM_TABLE.length - 1].t / 10) * 10;
 
         const gx = 54, gy = 26, gw = 442, gh = 114;
         const toX = p => gx + ((p - pMin) / Math.max(0.1, pMax - pMin)) * gw;
@@ -3510,7 +3503,7 @@
         html += '<text x="' + (gx + 16) + '" y="' + (gy + 22) + '" font-size="9.5" font-weight="600" fill="#0284c7" opacity="0.55">Cair (Subcooled)</text>';
         html += '<text x="' + (gx + gw - 12) + '" y="' + (gy + gh - 14) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#d97706" opacity="0.65">Uap (Superheated)</text>';
 
-        const pathD = STEAM_DATA.map((pt, i) => (i === 0 ? 'M' : 'L') + toX(pt.p).toFixed(1) + ',' + toY(pt.t).toFixed(1)).join(' ');
+        const pathD = STEAM_TABLE.map((pt, i) => (i === 0 ? 'M' : 'L') + toX(pt.p).toFixed(1) + ',' + toY(pt.t).toFixed(1)).join(' ');
         html += '<path d="' + pathD + '" fill="none" stroke="#0d9488" stroke-width="2.4"></path>';
 
         const cx = Math.max(gx, Math.min(gx + gw, toX(st.p)));
@@ -3588,6 +3581,13 @@
       renderAsmeTable();
       calcThermal();
       calcElec();
+      calcNpsh();
+      populateAirPipeSelect();
+      calcCompAir();
+      renderTorqueTable();
+      renderFlangeTable();
+      calcSteamLookup();
+      renderSteamTable();
 
       const savedTab = loadPref('tab', 'converter');
       if (document.getElementById('panel-' + savedTab)) {
