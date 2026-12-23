@@ -63,6 +63,11 @@
       padding: 0;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       font-family: var(--font-sans);
       background: var(--bg);
@@ -332,17 +337,21 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
+    }
+
+    .grid-2 > * {
+      min-width: 0;
     }
 
     @media (min-width: 820px) {
       .grid-2 {
-        grid-template-columns: 1.05fr 1fr;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         align-items: start;
       }
       .grid-2.equal {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
     }
 
@@ -352,6 +361,8 @@
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card + .card {
@@ -411,16 +422,20 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
+    }
+
+    .form-grid > * {
+      min-width: 0;
     }
 
     @media (min-width: 520px) {
       .form-grid.cols-2 {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
       .form-grid.cols-3 {
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
       }
     }
 
@@ -428,6 +443,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
+      min-width: 0;
     }
 
     .field label {
