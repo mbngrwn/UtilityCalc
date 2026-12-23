@@ -1189,6 +1189,9 @@
                 <div class="kpi-sub" id="outNpshRatio">-</div>
               </div>
             </div>
+            <div class="svg-box" aria-label="Skematik instalasi NPSH dan perbandingan margin">
+              <svg id="npshSchematicSvg" viewBox="0 0 520 170" role="img"></svg>
+            </div>
             <div class="note-box">
               <strong>Aturan Praktis Industri:</strong> Usahakan NPSH<sub>a</sub> ≥ NPSH<sub>r</sub> + 1.0 m (atau rasio ≥ 1.3×) untuk mencegah kavitasi saat aliran naik atau temperatur fluida meningkat.
             </div>
@@ -1318,6 +1321,9 @@
               </thead>
               <tbody id="pipeCompareBody"></tbody>
             </table>
+          </div>
+          <div class="svg-box" aria-label="Ilustrasi penampang pipa dan kurva headloss">
+            <svg id="pipeVisualSvg" viewBox="0 0 520 200" role="img"></svg>
           </div>
         </div>
       </div>
@@ -1484,6 +1490,9 @@
               <tbody id="airCompareBody"></tbody>
             </table>
           </div>
+          <div class="svg-box" aria-label="Profil penurunan tekanan udara tekan sepanjang pipa">
+            <svg id="airProfileSvg" viewBox="0 0 520 165" role="img"></svg>
+          </div>
         </div>
       </div>
     </section>
@@ -1529,6 +1538,10 @@
             </thead>
             <tbody id="flangeTableBody"></tbody>
           </table>
+        </div>
+
+        <div class="svg-box" aria-label="Diagram pola baut dan urutan pengencangan flange">
+          <svg id="flangePatternSvg" viewBox="0 0 520 205" role="img"></svg>
         </div>
 
         <div class="note-box">
@@ -1672,6 +1685,9 @@
 
           <div class="note-box" id="outSteamVolFlow">
             Laju volumetrik uap kering pada 1,000 kg/h: — m³/h.
+          </div>
+          <div class="svg-box" aria-label="Kurva saturasi uap air P vs Tsat">
+            <svg id="steamCurveSvg" viewBox="0 0 520 175" role="img"></svg>
           </div>
         </div>
       </div>
@@ -1831,6 +1847,9 @@
               <div class="kpi-value" id="outElecKva">-</div>
               <div class="kpi-sub" id="outElecKvar">-</div>
             </div>
+          </div>
+          <div class="svg-box" aria-label="Segitiga daya listrik P, Q, S">
+            <svg id="powerTriangleSvg" viewBox="0 0 520 175" role="img"></svg>
           </div>
         </div>
       </div>
@@ -2564,6 +2583,93 @@
           }
           tbody.appendChild(tr);
         });
+
+        renderPipeVisual(idx, schKey, qM3h, fluid, epsMm, res);
+      }
+
+      function renderPipeVisual(idx, schKey, qM3h, fluid, epsMm, res) {
+        const svg = document.getElementById('pipeVisualSvg');
+        if (!svg) return;
+        const pipeObj = ASME_PIPES[idx];
+        if (!res) {
+          svg.innerHTML = '<text x="260" y="102" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">Pilih schedule pipa yang tersedia untuk melihat ilustrasi &amp; kurva headloss.</text>';
+          return;
+        }
+        const velColor = res.vel === 0 ? '#64748b' : (res.vel <= 3.0 ? '#0d9488' : '#dc2626');
+        const cx = 86, cy = 96;
+        const rOut = 58;
+        const rIn = Math.max(14, rOut * (res.idMm / pipeObj.od));
+
+        let html = '';
+        // Left: Pipe Cross-Section
+        html += '<text x="86" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Penampang Pipa</text>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOut + '" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"></circle>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rIn.toFixed(1) + '" fill="' + velColor + '" fill-opacity="0.22" stroke="' + velColor + '" stroke-width="2"></circle>';
+        // Flow direction arrows inside bore
+        html += '<line x1="' + (cx - 18) + '" y1="' + cy + '" x2="' + (cx + 16) + '" y2="' + cy + '" stroke="' + velColor + '" stroke-width="2.5" stroke-linecap="round"></line>';
+        html += '<polygon points="' + (cx + 20) + ',' + cy + ' ' + (cx + 11) + ',' + (cy - 5) + ' ' + (cx + 11) + ',' + (cy + 5) + '" fill="' + velColor + '"></polygon>';
+        html += '<text x="' + cx + '" y="' + (cy - 12) + '" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="' + velColor + '">' + fmt(res.vel, '2') + ' m/s</text>';
+        html += '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="9.5" font-family="monospace" fill="currentColor" opacity="0.8">' + res.regime + '</text>';
+        html += '<text x="' + cx + '" y="174" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor" opacity="0.8">OD ' + pipeObj.od + ' · ID ' + fmt(res.idMm, '1') + ' mm</text>';
+        html += '<text x="' + cx + '" y="189" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor" opacity="0.65">Tebal t = ' + res.wt + ' mm</text>';
+
+        // Divider
+        html += '<line x1="176" y1="12" x2="176" y2="188" stroke="currentColor" stroke-opacity="0.12"></line>';
+
+        // Right: Headloss Curve hf/100m vs Q
+        const gx = 222, gy = 30, gw = 278, gh = 132;
+        const qMax = Math.max(10, qM3h * 1.5);
+        const compareIdx = [idx - 1, idx, idx + 1].filter(i => i >= 0 && i < ASME_PIPES.length);
+        const palette = ['#94a3b8', '#0284c7', '#0d9488'];
+        const steps = 16;
+        let maxHf = 1;
+        const series = compareIdx.map((ci, sIdx) => {
+          const pts = [];
+          for (let s = 0; s <= steps; s++) {
+            const q = (qMax * s) / steps;
+            const r = computePipeHydraulics(ASME_PIPES[ci], schKey, q, 100, fluid, epsMm);
+            const hf = r ? r.hf100 : 0;
+            if (hf > maxHf) maxHf = hf;
+            pts.push({ q, hf });
+          }
+          return {
+            pipe: ASME_PIPES[ci],
+            isCurrent: ci === idx,
+            color: ci === idx ? '#0284c7' : (sIdx === 0 ? '#d97706' : '#0d9488'),
+            pts
+          };
+        });
+        maxHf = maxHf * 1.08;
+
+        html += '<text x="' + (gx + gw / 2) + '" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Kurva Headloss (h_f / 100 m vs Q)</text>';
+        // Axes & grid
+        html += '<line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+        html += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+        html += '<text x="' + (gx - 5) + '" y="' + (gy + 6) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">' + fmt(maxHf, '1') + 'm</text>';
+        html += '<text x="' + (gx - 5) + '" y="' + (gy + gh) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">0</text>';
+        html += '<text x="' + (gx + gw) + '" y="' + (gy + gh + 14) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.65">' + fmt(qMax, '0') + ' m³/h</text>';
+
+        series.forEach((s, si) => {
+          const d = s.pts.map((pt, pi) => {
+            const px = gx + (pt.q / qMax) * gw;
+            const py = gy + gh - (pt.hf / maxHf) * gh;
+            return (pi === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + py.toFixed(1);
+          }).join(' ');
+          html += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.isCurrent ? '2.5' : '1.5') + '"' + (s.isCurrent ? '' : ' stroke-dasharray="4 3" opacity="0.8"') + '></path>';
+          // Legend at top-left of chart
+          const ly = gy + 12 + si * 14;
+          html += '<line x1="' + (gx + 10) + '" y1="' + (ly - 3) + '" x2="' + (gx + 24) + '" y2="' + (ly - 3) + '" stroke="' + s.color + '" stroke-width="' + (s.isCurrent ? '2.5' : '1.5') + '"' + (s.isCurrent ? '' : ' stroke-dasharray="4 3"') + '></line>';
+          html += '<text x="' + (gx + 28) + '" y="' + ly + '" font-size="9.5" font-weight="' + (s.isCurrent ? '700' : '500') + '" fill="currentColor">NPS ' + s.pipe.nps + '"</text>';
+        });
+
+        // Operating point dot
+        const opX = gx + (qM3h / qMax) * gw;
+        const opY = gy + gh - (res.hf100 / maxHf) * gh;
+        html += '<line x1="' + opX.toFixed(1) + '" y1="' + opY.toFixed(1) + '" x2="' + opX.toFixed(1) + '" y2="' + (gy + gh) + '" stroke="#0284c7" stroke-dasharray="2 2" opacity="0.5"></line>';
+        html += '<circle cx="' + opX.toFixed(1) + '" cy="' + opY.toFixed(1) + '" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"></circle>';
+        html += '<text x="' + Math.min(gx + gw - 4, opX + 7).toFixed(1) + '" y="' + Math.max(gy + 12, opY - 6).toFixed(1) + '" font-size="9.5" font-family="monospace" font-weight="700" fill="#0284c7">' + fmt(res.hf100, '2') + 'm</text>';
+
+        svg.innerHTML = html;
       }
 
       ['pipeFlow', 'pipeFlowUnit', 'pipeLength', 'pipeNps', 'pipeSch', 'pipeFluid', 'pipeMaterial'].forEach(id => {
@@ -2708,6 +2814,50 @@
         const kvar = Math.sqrt(Math.max(0, kva * kva - kw * kw));
         document.getElementById('outElecKva').textContent = fmt(kva, '2') + ' kVA';
         document.getElementById('outElecKvar').textContent = 'Reaktif: ' + fmt(kvar, '2') + ' kVAR';
+
+        renderPowerTriangle(kw, kvar, kva, pf);
+      }
+
+      function renderPowerTriangle(kw, kvar, kva, pf) {
+        const svg = document.getElementById('powerTriangleSvg');
+        if (!svg) return;
+        const maxSide = Math.max(kva, kw, 1);
+        const scale = 190 / maxSide;
+        const baseW = Math.max(20, kw * scale);
+        const heightH = Math.max(4, kvar * scale);
+        const clampedH = Math.min(108, heightH);
+        const x0 = 42, y0 = 142;
+        const x1 = x0 + baseW, y1 = y0;
+        const x2 = x1, y2 = y0 - clampedH;
+        const deg = (Math.acos(Math.min(1, Math.max(0.1, pf))) * 180) / Math.PI;
+        const pfCol = pf >= 0.85 ? '#0d9488' : (pf >= 0.75 ? '#d97706' : '#dc2626');
+
+        let html = '';
+        html += '<text x="145" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Segitiga Daya (Power Triangle)</text>';
+        html += '<polygon points="' + x0 + ',' + y0 + ' ' + x1.toFixed(1) + ',' + y1 + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1) + '" fill="' + pfCol + '" fill-opacity="0.14" stroke="none"></polygon>';
+        // P (base)
+        html += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1.toFixed(1) + '" y2="' + y1 + '" stroke="#0f4c81" stroke-width="3" stroke-linecap="round"></line>';
+        // Q (vertical)
+        html += '<line x1="' + x1.toFixed(1) + '" y1="' + y1 + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"></line>';
+        // S (hypotenuse)
+        html += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + pfCol + '" stroke-width="2.8" stroke-linecap="round"></line>';
+
+        // Labels on triangle
+        html += '<text x="' + ((x0 + x1) / 2).toFixed(1) + '" y="' + (y0 + 16) + '" text-anchor="middle" font-size="10" font-family="monospace" font-weight="700" fill="#0f4c81">P = ' + fmt(kw, '1') + ' kW</text>';
+        html += '<text x="' + (x1 + 8).toFixed(1) + '" y="' + ((y1 + y2) / 2 + 4).toFixed(1) + '" font-size="9.5" font-family="monospace" font-weight="700" fill="#d97706">Q = ' + fmt(kvar, '1') + ' kVAR</text>';
+        html += '<text x="' + ((x0 + x2) / 2 - 8).toFixed(1) + '" y="' + ((y0 + y2) / 2 - 8).toFixed(1) + '" text-anchor="end" font-size="10" font-family="monospace" font-weight="700" fill="' + pfCol + '">S = ' + fmt(kva, '1') + ' kVA</text>';
+
+        // Right side info box
+        html += '<line x1="305" y1="14" x2="305" y2="160" stroke="currentColor" stroke-opacity="0.12"></line>';
+        const ix = 320;
+        html += '<text x="' + ix + '" y="34" font-size="11" font-weight="700" fill="currentColor">Faktor Daya (cos φ)</text>';
+        html += '<text x="' + ix + '" y="62" font-size="22" font-family="monospace" font-weight="700" fill="' + pfCol + '">' + pf.toFixed(2) + '</text>';
+        html += '<text x="' + ix + '" y="82" font-size="10" font-family="monospace" fill="currentColor" opacity="0.75">Sudut fasa φ ≈ ' + deg.toFixed(1) + '°</text>';
+        html += '<rect x="' + ix + '" y="98" width="184" height="44" rx="6" fill="' + pfCol + '" fill-opacity="0.12" stroke="' + pfCol + '" stroke-opacity="0.35"></rect>';
+        html += '<text x="' + (ix + 92) + '" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="' + pfCol + '">' + (pf >= 0.85 ? 'PF Baik (≥ 0.85)' : 'PF Rendah (< 0.85)') + '</text>';
+        html += '<text x="' + (ix + 92) + '" y="133" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">' + (pf >= 0.85 ? 'Rugi daya reaktif terkendali' : 'Pertimbangkan kapasitor bank') + '</text>';
+
+        svg.innerHTML = html;
       }
 
       ['elecPhase', 'elecVolt', 'elecInputVal', 'elecPf'].forEach(id => {
@@ -2767,6 +2917,73 @@
           badge.className = 'status-badge status-danger';
           badge.textContent = 'Risiko Kavitasi!';
         }
+
+        renderNpshSchematic(state.npshCfg, hs, hfs, pSurf, npsha, npshr, margin);
+      }
+
+      function renderNpshSchematic(cfg, hs, hfs, pSurf, npsha, npshr, margin) {
+        const svg = document.getElementById('npshSchematicSvg');
+        if (!svg) return;
+        const isFlooded = cfg === 'flooded';
+        const statusColor = margin >= 1.0 ? '#16a34a' : (margin >= 0.5 ? '#d97706' : '#dc2626');
+        let html = '';
+
+        // Left: Suction Tank + Pump Schematic
+        html += '<text x="135" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Skematik Hisap (' + (isFlooded ? 'Flooded Suction' : 'Suction Lift') + ')</text>';
+        const tankX = 24, tankW = 92;
+        const pumpX = 205;
+        const pumpY = isFlooded ? 124 : 58;
+        const liqY = isFlooded ? 62 : 114;
+        const tankTop = 34, tankBot = 148;
+
+        // Tank outline + liquid fill
+        html += '<rect x="' + tankX + '" y="' + liqY + '" width="' + tankW + '" height="' + (tankBot - liqY) + '" fill="#0284c7" fill-opacity="0.18"></rect>';
+        html += '<polyline points="' + tankX + ',' + tankTop + ' ' + tankX + ',' + tankBot + ' ' + (tankX + tankW) + ',' + tankBot + ' ' + (tankX + tankW) + ',' + tankTop + '" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"></polyline>';
+        html += '<line x1="' + tankX + '" y1="' + liqY + '" x2="' + (tankX + tankW) + '" y2="' + liqY + '" stroke="#0284c7" stroke-width="2"></line>';
+        html += '<text x="' + (tankX + tankW / 2) + '" y="' + (liqY - 6) + '" text-anchor="middle" font-size="9.5" font-family="monospace" fill="currentColor" opacity="0.8">P=' + fmt(pSurf, '2') + ' bar</text>';
+
+        // Suction pipe from tank bottom/side to pump
+        const pipeY = isFlooded ? pumpY : 134;
+        html += '<polyline points="' + (tankX + tankW) + ',' + pipeY + ' ' + (pumpX - 36) + ',' + pipeY + ' ' + (pumpX - 36) + ',' + pumpY + ' ' + pumpX + ',' + pumpY + '" fill="none" stroke="currentColor" stroke-opacity="0.65" stroke-width="4" stroke-linejoin="round"></polyline>';
+
+        // Pump symbol
+        html += '<circle cx="' + pumpX + '" cy="' + pumpY + '" r="18" fill="var(--surface)" stroke="#0f4c81" stroke-width="2.5"></circle>';
+        html += '<polygon points="' + (pumpX - 6) + ',' + (pumpY - 8) + ' ' + (pumpX + 10) + ',' + pumpY + ' ' + (pumpX - 6) + ',' + (pumpY + 8) + '" fill="#0f4c81"></polygon>';
+        html += '<line x1="' + pumpX + '" y1="' + (pumpY - 18) + '" x2="' + pumpX + '" y2="' + (pumpY - 34) + '" stroke="currentColor" stroke-opacity="0.65" stroke-width="3.5"></line>';
+        html += '<text x="' + (pumpX + 24) + '" y="' + (pumpY + 4) + '" font-size="10" font-weight="700" fill="currentColor">Pompa</text>';
+
+        // Elevation arrow hs between liqY and pumpY
+        const dimX = 148;
+        html += '<line x1="' + (tankX + tankW + 4) + '" y1="' + liqY + '" x2="' + (dimX + 10) + '" y2="' + liqY + '" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 2"></line>';
+        html += '<line x1="' + (dimX - 10) + '" y1="' + pumpY + '" x2="' + (pumpX - 20) + '" y2="' + pumpY + '" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 2"></line>';
+        html += '<line x1="' + dimX + '" y1="' + Math.min(liqY, pumpY) + '" x2="' + dimX + '" y2="' + Math.max(liqY, pumpY) + '" stroke="' + (isFlooded ? '#0d9488' : '#d97706') + '" stroke-width="2"></line>';
+        html += '<text x="' + (dimX + 6) + '" y="' + ((liqY + pumpY) / 2 + 3) + '" font-size="10" font-family="monospace" font-weight="700" fill="' + (isFlooded ? '#0d9488' : '#d97706') + '">' + (isFlooded ? '+' : '−') + fmt(hs, '1') + 'm</text>';
+        html += '<text x="135" y="163" text-anchor="middle" font-size="9.5" font-family="monospace" fill="currentColor" opacity="0.7">Rugi hisap h_fs = ' + fmt(hfs, '2') + ' m</text>';
+
+        // Divider
+        html += '<line x1="286" y1="12" x2="286" y2="158" stroke="currentColor" stroke-opacity="0.12"></line>';
+
+        // Right: NPSHa vs NPSHr Bar Comparison
+        const bx = 306, bw = 194;
+        const maxN = Math.max(npsha, npshr, 1) * 1.15;
+        const wA = Math.max(2, Math.min(bw, (Math.max(0, npsha) / maxN) * bw));
+        const wR = Math.max(2, Math.min(bw, (Math.max(0, npshr) / maxN) * bw));
+
+        html += '<text x="' + (bx + bw / 2) + '" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Perbandingan NPSH</text>';
+        html += '<text x="' + bx + '" y="42" font-size="10.5" font-weight="600" fill="currentColor">NPSHa (Tersedia)</text>';
+        html += '<text x="' + (bx + bw) + '" y="42" text-anchor="end" font-size="10.5" font-family="monospace" font-weight="700" fill="' + statusColor + '">' + fmt(npsha, '2') + ' m</text>';
+        html += '<rect x="' + bx + '" y="48" width="' + bw + '" height="18" rx="4" fill="currentColor" opacity="0.08"></rect>';
+        html += '<rect x="' + bx + '" y="48" width="' + wA.toFixed(1) + '" height="18" rx="4" fill="' + statusColor + '"></rect>';
+
+        html += '<text x="' + bx + '" y="88" font-size="10.5" font-weight="600" fill="currentColor">NPSHr (Kebutuhan)</text>';
+        html += '<text x="' + (bx + bw) + '" y="88" text-anchor="end" font-size="10.5" font-family="monospace" font-weight="700" fill="currentColor">' + fmt(npshr, '2') + ' m</text>';
+        html += '<rect x="' + bx + '" y="94" width="' + bw + '" height="18" rx="4" fill="currentColor" opacity="0.08"></rect>';
+        html += '<rect x="' + bx + '" y="94" width="' + wR.toFixed(1) + '" height="18" rx="4" fill="#64748b"></rect>';
+
+        html += '<rect x="' + bx + '" y="126" width="' + bw + '" height="28" rx="6" fill="' + statusColor + '" fill-opacity="0.14" stroke="' + statusColor + '" stroke-opacity="0.4"></rect>';
+        html += '<text x="' + (bx + bw / 2) + '" y="144" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="' + statusColor + '">Margin: ' + (margin >= 0 ? '+' : '') + fmt(margin, '2') + ' m</text>';
+
+        svg.innerHTML = html;
       }
 
       ['npshHs', 'npshPsurf', 'npshTemp', 'npshHfs', 'npshReq', 'npshPvManual'].forEach(id => {
@@ -2897,6 +3114,52 @@
           }
           tbody.appendChild(tr);
         });
+
+        renderAirProfile(pOp, lenM, res);
+      }
+
+      function renderAirProfile(pIn, lenM, res) {
+        const svg = document.getElementById('airProfileSvg');
+        if (!svg) return;
+        if (!res) {
+          svg.innerHTML = '<text x="260" y="85" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">Pilih schedule pipa yang tersedia untuk melihat profil tekanan.</text>';
+          return;
+        }
+        const pOut = Math.max(0, pIn - res.dpBar);
+        const pLimit = pIn * 0.95; // 5% drop limit
+        const pMin = Math.min(pOut, pLimit, pIn * 0.92);
+        const pMax = pIn * 1.01;
+        const span = Math.max(0.1, pMax - pMin);
+
+        const gx = 56, gy = 30, gw = 434, gh = 102;
+        const yIn = gy + gh - ((pIn - pMin) / span) * gh;
+        const yOut = gy + gh - ((pOut - pMin) / span) * gh;
+        const yLim = gy + gh - ((pLimit - pMin) / span) * gh;
+        const lineCol = res.dpPct <= 2.5 ? '#0d9488' : (res.dpPct <= 5 ? '#d97706' : '#dc2626');
+
+        let html = '';
+        html += '<text x="260" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Profil Tekanan Sepanjang Pipa (P₁ → P₂)</text>';
+        html += '<line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+        html += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+
+        // 5% drop limit line
+        html += '<line x1="' + gx + '" y1="' + yLim.toFixed(1) + '" x2="' + (gx + gw) + '" y2="' + yLim.toFixed(1) + '" stroke="#d97706" stroke-dasharray="5 3" stroke-width="1.4" opacity="0.85"></line>';
+        html += '<text x="' + (gx + gw - 4) + '" y="' + (yLim - 4).toFixed(1) + '" text-anchor="end" font-size="9" font-family="monospace" fill="#d97706">Batas −5% (' + fmt(pLimit, '2') + ' barg)</text>';
+
+        // Shaded area under pressure profile
+        html += '<polygon points="' + gx + ',' + yIn.toFixed(1) + ' ' + (gx + gw) + ',' + yOut.toFixed(1) + ' ' + (gx + gw) + ',' + (gy + gh) + ' ' + gx + ',' + (gy + gh) + '" fill="' + lineCol + '" fill-opacity="0.13"></polygon>';
+        html += '<line x1="' + gx + '" y1="' + yIn.toFixed(1) + '" x2="' + (gx + gw) + '" y2="' + yOut.toFixed(1) + '" stroke="' + lineCol + '" stroke-width="2.8" stroke-linecap="round"></line>';
+
+        // Endpoints
+        html += '<circle cx="' + gx + '" cy="' + yIn.toFixed(1) + '" r="4" fill="#0f4c81"></circle>';
+        html += '<text x="' + (gx + 6) + '" y="' + Math.max(gy + 10, yIn - 6).toFixed(1) + '" font-size="10" font-family="monospace" font-weight="700" fill="currentColor">P₁ ' + fmt(pIn, '2') + ' barg</text>';
+        html += '<circle cx="' + (gx + gw) + '" cy="' + yOut.toFixed(1) + '" r="4.5" fill="' + lineCol + '" stroke="#ffffff" stroke-width="1.5"></circle>';
+        html += '<text x="' + (gx + gw - 6) + '" y="' + Math.min(gy + gh - 6, yOut + 14).toFixed(1) + '" text-anchor="end" font-size="10" font-family="monospace" font-weight="700" fill="' + lineCol + '">P₂ ' + fmt(pOut, '2') + ' barg (−' + fmt(res.dpPct, '2') + '%)</text>';
+
+        html += '<text x="' + gx + '" y="' + (gy + gh + 16) + '" font-size="9.5" font-family="monospace" fill="currentColor" opacity="0.65">0 m</text>';
+        html += '<text x="' + (gx + gw) + '" y="' + (gy + gh + 16) + '" text-anchor="end" font-size="9.5" font-family="monospace" fill="currentColor" opacity="0.65">' + fmt(lenM, '0') + ' m (ΔP = ' + fmt(res.dpBar, '3') + ' bar)</text>';
+
+        svg.innerHTML = html;
       }
 
       ['airFad', 'airFadUnit', 'airPress', 'airTemp', 'airLen', 'airNps', 'airSch'].forEach(id => {
@@ -2929,6 +3192,92 @@
         });
       });
 
+      let selectedFlangeNps = '4';
+
+      function getStarTightenOrder(qty) {
+        // Standard ASME PCC-1 / criss-cross star tightening sequence for N = 4*k bolts
+        const order = new Array(qty).fill(0);
+        if (qty === 4) return [1, 3, 2, 4];
+        const visited = new Array(qty).fill(false);
+        let step = 1;
+        let idx = 0;
+        const half = Math.floor(qty / 2);
+        const qtr = Math.max(1, Math.floor(qty / 4));
+        // Pair opposite bolts while stepping by ~90 deg
+        for (let pass = 0; pass < qty; pass++) {
+          if (!visited[idx]) {
+            visited[idx] = true;
+            order[idx] = step++;
+          }
+          const opp = (idx + half) % qty;
+          if (!visited[opp]) {
+            visited[opp] = true;
+            order[opp] = step++;
+          }
+          idx = (idx + qtr) % qty;
+          while (step <= qty && visited[idx]) {
+            idx = (idx + 1) % qty;
+          }
+        }
+        return order;
+      }
+
+      function renderFlangePattern(r) {
+        const svg = document.getElementById('flangePatternSvg');
+        if (!svg) return;
+        if (!r) {
+          svg.innerHTML = '<text x="260" y="105" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">Tidak ada data flange yang cocok.</text>';
+          return;
+        }
+        const wrench = NUT_WRENCH_MAP[r.dia] || { inStr: '-', mm: 0 };
+        const tFinal = Math.round(calcB7Torque(r.dia).tNm);
+        const t1 = Math.round(tFinal * 0.3);
+        const t2 = Math.round(tFinal * 0.6);
+        const cx = 106, cy = 104;
+        const rOd = 76, rBcd = 57, rBore = 33;
+        const order = getStarTightenOrder(r.qty);
+
+        let html = '';
+        html += '<text x="106" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Pola Baut &amp; Urutan Torsi</text>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOd + '" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"></circle>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rBcd + '" fill="none" stroke="#0284c7" stroke-opacity="0.5" stroke-dasharray="4 3" stroke-width="1.2"></circle>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rBore + '" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"></circle>';
+        html += '<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="currentColor">NPS ' + r.nps + '"</text>';
+
+        const holeR = r.qty >= 20 ? 7.2 : (r.qty >= 12 ? 8.5 : 10);
+        for (let i = 0; i < r.qty; i++) {
+          const ang = -Math.PI / 2 + (2 * Math.PI * i) / r.qty;
+          const bx = cx + rBcd * Math.cos(ang);
+          const by = cy + rBcd * Math.sin(ang);
+          const seq = order[i];
+          const isFirst4 = seq <= 4;
+          html += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + holeR + '" fill="' + (isFirst4 ? '#0f4c81' : 'var(--surface)') + '" stroke="' + (isFirst4 ? '#0f4c81' : 'currentColor') + '" stroke-opacity="' + (isFirst4 ? '1' : '0.55') + '" stroke-width="1.4"></circle>';
+          html += '<text x="' + bx.toFixed(1) + '" y="' + (by + 3.2).toFixed(1) + '" text-anchor="middle" font-size="' + (r.qty >= 20 ? '7.5' : '8.5') + '" font-family="monospace" font-weight="700" fill="' + (isFirst4 ? '#ffffff' : 'currentColor') + '">' + seq + '</text>';
+        }
+
+        // Divider & specs panel on right
+        html += '<line x1="212" y1="14" x2="212" y2="192" stroke="currentColor" stroke-opacity="0.12"></line>';
+        const sx = 228;
+        html += '<text x="' + sx + '" y="24" font-size="12" font-weight="700" fill="currentColor">NPS ' + r.nps + '" (DN ' + r.dn + ') — Class ' + state.flangeCls + '</text>';
+        html += '<text x="' + sx + '" y="42" font-size="10" fill="currentColor" opacity="0.65">Klik baris tabel di atas untuk ganti ukuran flange</text>';
+
+        html += '<text x="' + sx + '" y="68" font-size="10.5" fill="currentColor" opacity="0.8">Jumlah &amp; Stud:</text>';
+        html += '<text x="506" y="68" text-anchor="end" font-size="10.5" font-family="monospace" font-weight="700" fill="currentColor">' + r.qty + ' pcs × ' + r.dia + '"</text>';
+
+        html += '<text x="' + sx + '" y="88" font-size="10.5" fill="currentColor" opacity="0.8">BCD / Flange OD:</text>';
+        html += '<text x="506" y="88" text-anchor="end" font-size="10.5" font-family="monospace" font-weight="700" fill="currentColor">' + (r.bcdIn * 25.4).toFixed(1) + ' / ' + (r.odIn * 25.4).toFixed(1) + ' mm</text>';
+
+        html += '<text x="' + sx + '" y="108" font-size="10.5" fill="currentColor" opacity="0.8">Kunci Nut (AF):</text>';
+        html += '<text x="506" y="108" text-anchor="end" font-size="10.5" font-family="monospace" font-weight="700" fill="currentColor">' + wrench.mm + ' mm (' + wrench.inStr + ')</text>';
+
+        html += '<rect x="' + sx + '" y="124" width="278" height="62" rx="6" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.14"></rect>';
+        html += '<text x="' + (sx + 10) + '" y="142" font-size="10" font-weight="700" fill="#0284c7">Urutan Star Pattern (1 → ' + r.qty + '):</text>';
+        html += '<text x="' + (sx + 10) + '" y="160" font-size="10" font-family="monospace" fill="currentColor">Pass 1 (30%): ' + t1 + ' N·m  ·  Pass 2 (60%): ' + t2 + ' N·m</text>';
+        html += '<text x="' + (sx + 10) + '" y="176" font-size="10" font-family="monospace" font-weight="700" fill="currentColor">Final (100%): ' + tFinal + ' N·m</text>';
+
+        svg.innerHTML = html;
+      }
+
       function renderFlangeTable() {
         const q = (flangeSearchEl.value || '').trim().toLowerCase();
         const isMm = state.flangeUnit === 'mm';
@@ -2939,10 +3288,14 @@
         document.getElementById('thFlangeLen').textContent = isMm ? 'Pjg Stud RF (mm)' : 'Pjg Stud RF (in)';
 
         flangeBodyEl.innerHTML = '';
+        let firstVisible = null;
+        let activeRowObj = null;
         rows.forEach(r => {
           const wrench = NUT_WRENCH_MAP[r.dia] || { inStr: '-', mm: 0 };
           const searchStr = (r.nps + ' dn ' + r.dn + ' ' + r.dia + ' ' + wrench.mm + ' ' + wrench.inStr).toLowerCase();
           if (q && !searchStr.includes(q)) return;
+          if (!firstVisible) firstVisible = r;
+          if (r.nps === selectedFlangeNps) activeRowObj = r;
 
           const odVal = isMm ? (r.odIn * 25.4).toFixed(1) : r.odIn.toFixed(2);
           const bcdVal = isMm ? (r.bcdIn * 25.4).toFixed(1) : r.bcdIn.toFixed(2);
@@ -2951,6 +3304,8 @@
           const wrenchTxt = isMm ? (wrench.mm + ' mm (' + wrench.inStr + ')') : (wrench.inStr + ' (' + wrench.mm + ' mm)');
 
           const tr = document.createElement('tr');
+          tr.style.cursor = 'pointer';
+          if (r.nps === selectedFlangeNps) tr.className = 'row-active';
           tr.innerHTML =
             '<td><strong>' + r.nps + '"</strong> <span style="color:var(--text-soft);font-size:0.75rem;">DN ' + r.dn + '</span></td>' +
             '<td>' + odVal + '</td>' +
@@ -2961,6 +3316,13 @@
             '<td>' + wrenchTxt + '</td>' +
             '<td><strong>' + Math.round(calcB7Torque(r.dia).tNm) + '</strong></td>' +
             '<td><button type="button" class="btn-sm">Salin</button></td>';
+          tr.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-sm')) return;
+            selectedFlangeNps = r.nps;
+            flangeBodyEl.querySelectorAll('tr').forEach(rowEl => rowEl.classList.remove('row-active'));
+            tr.classList.add('row-active');
+            renderFlangePattern(r);
+          });
           tr.querySelector('.btn-sm').addEventListener('click', () => {
             const spec = 'Flange NPS ' + r.nps + '" (DN ' + r.dn + ') ASME B16.5 Cl.' + state.flangeCls + ' RF: ' +
               r.qty + ' pcs Stud ' + r.dia + '" × ' + r.lenIn.toFixed(2) + '" (' + lenMm + ' mm) | Kunci Nut ' +
@@ -2969,6 +3331,7 @@
           });
           flangeBodyEl.appendChild(tr);
         });
+        renderFlangePattern(activeRowObj || firstVisible);
       }
 
       flangeSearchEl.addEventListener('input', renderFlangeTable);
@@ -3117,6 +3480,51 @@
           'Saturated Steam ' + fmt(pBarg, '2') + ' barg (' + fmt(st.p, '2') + ' bara): Tsat=' + fmt(st.t, '2') +
           ' C, hf=' + fmt(st.hf, '1') + ', hfg=' + fmt(st.hfg, '1') + ', hg=' + fmt(st.hg, '1') +
           ' kJ/kg, vg=' + fmt(st.vg, '4') + ' m3/kg (rho=' + fmt(rhoG, '3') + ' kg/m3)';
+
+        renderSteamCurve(st);
+      }
+
+      function renderSteamCurve(st) {
+        const svg = document.getElementById('steamCurveSvg');
+        if (!svg || !STEAM_DATA || STEAM_DATA.length < 2) return;
+        const pMin = STEAM_DATA[0].p;
+        const pMax = STEAM_DATA[STEAM_DATA.length - 1].p;
+        const tMin = Math.floor(STEAM_DATA[0].t / 10) * 10;
+        const tMax = Math.ceil(STEAM_DATA[STEAM_DATA.length - 1].t / 10) * 10;
+
+        const gx = 54, gy = 26, gw = 442, gh = 114;
+        const toX = p => gx + ((p - pMin) / Math.max(0.1, pMax - pMin)) * gw;
+        const toY = t => gy + gh - ((t - tMin) / Math.max(1, tMax - tMin)) * gh;
+
+        let html = '';
+        html += '<text x="260" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.85">Kurva Saturasi Uap Air (T_sat vs P_abs)</text>';
+        html += '<line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+        html += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" stroke="currentColor" stroke-opacity="0.3"></line>';
+
+        html += '<text x="' + (gx - 5) + '" y="' + (gy + 6) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">' + tMax + '°C</text>';
+        html += '<text x="' + (gx - 5) + '" y="' + (gy + gh) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">' + tMin + '°C</text>';
+        html += '<text x="' + gx + '" y="' + (gy + gh + 14) + '" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">' + pMin + ' bara</text>';
+        html += '<text x="' + (gx + gw) + '" y="' + (gy + gh + 14) + '" text-anchor="end" font-size="9" font-family="monospace" fill="currentColor" opacity="0.6">' + pMax + ' bara</text>';
+
+        // Zone hints
+        html += '<text x="' + (gx + 16) + '" y="' + (gy + 22) + '" font-size="9.5" font-weight="600" fill="#0284c7" opacity="0.55">Cair (Subcooled)</text>';
+        html += '<text x="' + (gx + gw - 12) + '" y="' + (gy + gh - 14) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#d97706" opacity="0.65">Uap (Superheated)</text>';
+
+        const pathD = STEAM_DATA.map((pt, i) => (i === 0 ? 'M' : 'L') + toX(pt.p).toFixed(1) + ',' + toY(pt.t).toFixed(1)).join(' ');
+        html += '<path d="' + pathD + '" fill="none" stroke="#0d9488" stroke-width="2.4"></path>';
+
+        const cx = Math.max(gx, Math.min(gx + gw, toX(st.p)));
+        const cy = Math.max(gy, Math.min(gy + gh, toY(st.t)));
+        html += '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (gy + gh) + '" stroke="#0f4c81" stroke-dasharray="3 2" opacity="0.55"></line>';
+        html += '<line x1="' + gx + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="#0f4c81" stroke-dasharray="3 2" opacity="0.55"></line>';
+        html += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.6"></circle>';
+
+        const labelRight = cx < gx + gw * 0.65;
+        const lx = labelRight ? cx + 8 : cx - 8;
+        const ly = Math.max(gy + 14, cy - 8);
+        html += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (labelRight ? 'start' : 'end') + '" font-size="9.5" font-family="monospace" font-weight="700" fill="#0284c7">' + fmt(st.p, '2') + ' bara · ' + fmt(st.t, '1') + '°C</text>';
+
+        svg.innerHTML = html;
       }
 
       ['steamPressVal', 'steamPressBasis', 'steamTempVal', 'steamQuality', 'steamFlow'].forEach(id => {
