@@ -1,0 +1,25 @@
+{
+  "name": "UtiliCalc — Utilitas Engineering",
+  "short_name": "UtiliCalc",
+  "description": "Kalkulator & Quick Reference Utilitas Engineering 100% Offline (Konversi, Pompa & NPSH, Sizing Pipa, Udara Tekan, ASME B36.10M, Flange B16.5, Termal & Listrik).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

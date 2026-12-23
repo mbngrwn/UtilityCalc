@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UtiliCalc — Kalkulator &amp; Quick Reference Utilitas Engineering</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --primary-soft: #e0f2fe;
+      --primary-text: #0369a1;
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --primary-text: #7dd3fc;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-text: #86efac;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-text: #fcd34d;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-text: #fca5a5;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .brand-icon {
+      color: #0b1120;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .tab-btn.active {
+      color: #0b1120;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .panel {
+      display: none;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1.05fr 1fr;
+        align-items: start;
+      }
+      .grid-2.equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .form-grid.cols-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid.cols-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field .hint {
+      font-weight: 400;
+      color: var(--text-soft);
+      font-size: 0.72rem;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .input-group input,
+    .input-group select,
+    .standalone-input,
+    .standalone-select {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: var(--font-mono);
+      outline: none;
+      min-width: 0;
+    }
+
+    .standalone-input,
+    .standalone-select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-family: var(--font-sans);
+    }
+
+    .standalone-input:focus,
+    .standalone-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .input-group select {
+      width: auto;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .unit-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      position: relative;
+    }
+
+    .kpi.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .kpi.highlight .kpi-value {
+      color: var(--primary-text);
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .conv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .conv-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease;
+    }
+
+    .conv-card:hover {
+      border-color: var(--primary);
+    }
+
+    .conv-card.source-unit {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .conv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conv-unit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .conv-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .conv-name {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-mini:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .svg-box {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-soft);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    th:first-child, td:first-child,
+    th.left, td.left {
+      text-align: left;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    tbody tr.row-active {
+      background: var(--primary-soft);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-sm:hover {
+      color: #0b1120;
+    }
+
+    .note-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-row .search-box {
+      flex: 1 1 200px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider-space {
+      height: 14px;
+    }
+  </style>
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="UtiliCalc">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>UtiliCalc</h1>
+          <p>Kalkulator &amp; Quick Reference Utilitas Engineering</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-offline" title="Berjalan 100% lokal tanpa internet"><span class="badge-dot"></span>Offline Ready</span>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Ganti tema tampilan">Mode Gelap</button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist" aria-label="Modul Kalkulator">
+      <button type="button" class="tab-btn active" data-tab="converter" role="tab" aria-selected="true">Konversi Satuan</button>
+      <button type="button" class="tab-btn" data-tab="pump" role="tab" aria-selected="false">Pompa &amp; Hidrolika</button>
+      <button type="button" class="tab-btn" data-tab="pipe-sizing" role="tab" aria-selected="false">Sizing Pipa</button>
+      <button type="button" class="tab-btn" data-tab="comp-air" role="tab" aria-selected="false">Udara Tekan</button>
+      <button type="button" class="tab-btn" data-tab="pipe-table" role="tab" aria-selected="false">Tabel ASME B36.10M</button>
+      <button type="button" class="tab-btn" data-tab="flange-table" role="tab" aria-selected="false">Flange B16.5</button>
+      <button type="button" class="tab-btn" data-tab="thermal-elec" role="tab" aria-selected="false">Termal &amp; Listrik</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: KONVERSI SATUAN -->
+    <section id="panel-converter" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Konversi Satuan Utilitas &amp; Mekanikal</h2>
+            <p class="card-sub">Pilih kategori, masukkan nilai, seluruh satuan terkonversi otomatis. Klik tombol Salin pada kartu hasil.</p>
+          </div>
+        </div>
+
+        <div class="pill-row" id="convCategoryPills"></div>
+
+        <div class="form-grid cols-2" style="margin-bottom: 16px;">
+          <div class="field">
+            <label for="convValue">Nilai Input</label>
+            <div class="input-group">
+              <input type="number" id="convValue" value="100" step="any" inputmode="decimal">
+              <select id="convFromUnit" aria-label="Satuan asal"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="convPrecision">Presisi Desimal</label>
+            <select id="convPrecision" class="standalone-select">
+              <option value="auto" selected>Otomatis (presisi adaptif)</option>
+              <option value="2">2 angka desimal</option>
+              <option value="3">3 angka desimal</option>
+              <option value="4">4 angka desimal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="conv-grid" id="convResultsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: POMPA & HIDROLIKA -->
+    <section id="panel-pump" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Parameter Pompa Sentrifugal</h2>
+                <p class="card-sub">Estimasi daya hidrolik, daya poros (BHP), rating motor IEC, dan arus 3-fasa.</p>
+              </div>
+            </div>
+
+            <div class="pill-row" id="fluidSgPills">
+              <button type="button" class="pill active" data-sg="1.00">Air Bersih (SG 1.00)</button>
+              <button type="button" class="pill" data-sg="1.025">Air Laut (SG 1.025)</button>
+              <button type="button" class="pill" data-sg="0.85">Solar/Diesel (SG 0.85)</button>
+              <button type="button" class="pill" data-sg="1.84">H₂SO₄ 98% (SG 1.84)</button>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="pumpFlow">Debit (Q)</label>
+                <div class="input-group">
+                  <input type="number" id="pumpFlow" value="120" min="0" step="any">
+                  <select id="pumpFlowUnit" aria-label="Satuan debit pompa">
+                    <option value="m3h" selected>m³/h</option>
+                    <option value="gpm">US GPM</option>
+                    <option value="lpm">L/min</option>
+                    <option value="ls">L/s</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pumpHead">Total Dynamic Head (H)</label>
+                <div class="input-group">
+                  <input type="number" id="pumpHead" value="45" min="0" step="any">
+                  <select id="pumpHeadUnit" aria-label="Satuan head pompa">
+                    <option value="m" selected>m</option>
+                    <option value="bar">bar</option>
+                    <option value="psi">psi</option>
+                    <option value="ft">ft</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pumpSg">Specific Gravity (SG)</label>
+                <div class="input-group">
+                  <input type="number" id="pumpSg" value="1.00" min="0.1" step="0.01">
+                  <span class="unit-tag">-</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pumpEff">Efisiensi Pompa (ηp)</label>
+                <div class="input-group">
+                  <input type="number" id="pumpEff" value="72" min="1" max="100" step="0.5">
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="motorEff">Efisiensi Motor (ηm)</label>
+                <div class="input-group">
+                  <input type="number" id="motorEff" value="92" min="1" max="100" step="0.5">
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="motorMargin">Margin Motor <span class="hint">(API/std ~15%)</span></label>
+                <div class="input-group">
+                  <input type="number" id="motorMargin" value="15" min="0" max="100" step="1">
+                  <span class="unit-tag">%</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pumpVolt">Tegangan Motor 3-Fasa</label>
+                <select id="pumpVolt" class="standalone-select">
+                  <option value="380">380 V</option>
+                  <option value="400" selected>400 V</option>
+                  <option value="415">415 V</option>
+                  <option value="6600">6.6 kV (MV)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="pumpPf">Power Factor (cos φ)</label>
+                <div class="input-group">
+                  <input type="number" id="pumpPf" value="0.85" min="0.1" max="1" step="0.01">
+                  <span class="unit-tag">PF</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Konversi Cepat: Tekanan (bar) ↔ Head (m)</h2>
+                <p class="card-sub">Menggunakan nilai SG aktif di atas (<span id="quickSgLabel">1.00</span>).</p>
+              </div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="quickBar">Beda Tekanan (ΔP)</label>
+                <div class="input-group">
+                  <input type="number" id="quickBar" value="4.41" step="any">
+                  <span class="unit-tag">bar</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="quickHeadM">Head Kolom Fluida (H)</label>
+                <div class="input-group">
+                  <input type="number" id="quickHeadM" value="45.00" step="any">
+                  <span class="unit-tag">m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hasil Perhitungan Daya &amp; Motor</h2>
+              <p class="card-sub">Acuan seleksi motor standar IEC 60034.</p>
+            </div>
+            <button type="button" class="copy-mini" id="copyPumpSummary">Salin Ringkasan</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Hydraulic Power</div>
+              <div class="kpi-value" id="outPh">-</div>
+              <div class="kpi-sub" id="outPhHp">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Shaft / Brake Power</div>
+              <div class="kpi-value" id="outPb">-</div>
+              <div class="kpi-sub" id="outPbHp">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Motor Input (Listrik)</div>
+              <div class="kpi-value" id="outPin">-</div>
+              <div class="kpi-sub" id="outCurrent">-</div>
+            </div>
+            <div class="kpi highlight">
+              <div class="kpi-label">Rekomendasi Motor IEC</div>
+              <div class="kpi-value" id="outIec">-</div>
+              <div class="kpi-sub" id="outMarginActual">-</div>
+            </div>
+          </div>
+
+          <div class="svg-box" aria-label="Grafik perbandingan daya pompa">
+            <svg id="pumpChartSvg" viewBox="0 0 520 185" role="img"></svg>
+          </div>
+
+          <div class="note-box" id="pumpFormulaNote">
+            Rumus: P<sub>h</sub> = (Q × H × SG × 9.80665) / 3600 · P<sub>b</sub> = P<sub>h</sub> / η<sub>p</sub> · Rating IEC dipilih dari standar terkecil ≥ P<sub>b</sub> × (1 + margin).
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cek Kavitasi: NPSH Available (NPSH<sub>a</sub>) vs NPSH Required (NPSH<sub>r</sub>)</h2>
+            <p class="card-sub">Memakai SG aktif di atas (<span id="npshSgLabel">1.00</span>) dan tekanan uap jenuh air otomatis berdasarkan temperatur.</p>
+          </div>
+          <span id="npshStatusBadge" class="status-badge status-ok">Aman (Margin Cukup)</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="pill-row" id="npshConfigPills">
+              <button type="button" class="pill active" data-cfg="flooded">Flooded Suction (+H<sub>s</sub>)</button>
+              <button type="button" class="pill" data-cfg="lift">Suction Lift (−H<sub>s</sub>)</button>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="npshHs">Elevasi Statis Suction (H<sub>s</sub>)</label>
+                <div class="input-group">
+                  <input type="number" id="npshHs" value="2.5" min="0" step="0.1">
+                  <span class="unit-tag">m</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="npshPsurf">Tekanan Tangki (P<sub>surf</sub>)</label>
+                <div class="input-group">
+                  <input type="number" id="npshPsurf" value="1.013" min="0" step="0.01">
+                  <span class="unit-tag">bar abs</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="npshTemp">Temperatur Fluida (T)</label>
+                <div class="input-group">
+                  <input type="number" id="npshTemp" value="30" min="1" max="100" step="1">
+                  <span class="unit-tag">°C</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="npshHfs">Headloss Pipa Suction (H<sub>f,s</sub>)</label>
+                <div class="input-group">
+                  <input type="number" id="npshHfs" value="1.2" min="0" step="0.1">
+                  <span class="unit-tag">m</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="npshReq">NPSH<sub>r</sub> Pompa (Kurva Vendor)</label>
+                <div class="input-group">
+                  <input type="number" id="npshReq" value="3.0" min="0" step="0.1">
+                  <span class="unit-tag">m</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="npshPvManual">Tekanan Uap (P<sub>v</sub>) <span class="hint">kosong = auto air</span></label>
+                <div class="input-group">
+                  <input type="number" id="npshPvManual" placeholder="Auto (Air)" min="0" step="0.001">
+                  <span class="unit-tag">bar abs</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi highlight">
+                <div class="kpi-label">NPSH Available</div>
+                <div class="kpi-value" id="outNpsha">-</div>
+                <div class="kpi-sub" id="outNpshPv">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Margin (NPSH<sub>a</sub> − NPSH<sub>r</sub>)</div>
+                <div class="kpi-value" id="outNpshMargin">-</div>
+                <div class="kpi-sub" id="outNpshRatio">-</div>
+              </div>
+            </div>
+            <div class="note-box">
+              <strong>Aturan Praktis Industri:</strong> Usahakan NPSH<sub>a</sub> ≥ NPSH<sub>r</sub> + 1.0 m (atau rasio ≥ 1.3×) untuk mencegah kavitasi saat aliran naik atau temperatur fluida meningkat.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIZING PIPA & HEADLOSS -->
+    <section id="panel-pipe-sizing" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Input Sizing Pipa &amp; Headloss</h2>
+              <p class="card-sub">Perhitungan kecepatan aliran &amp; friction loss (Darcy-Weisbach + Swamee-Jain) berbasis dimensi ASME B36.10M.</p>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="pipeFlow">Debit Aliran (Q)</label>
+              <div class="input-group">
+                <input type="number" id="pipeFlow" value="120" min="0" step="any">
+                <select id="pipeFlowUnit" aria-label="Satuan debit pipa">
+                  <option value="m3h" selected>m³/h</option>
+                  <option value="gpm">US GPM</option>
+                  <option value="ls">L/s</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pipeLength">Panjang Pipa Ekivalen (L)</label>
+              <div class="input-group">
+                <input type="number" id="pipeLength" value="100" min="0" step="any">
+                <span class="unit-tag">m</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pipeNps">Ukuran Pipa (NPS / DN)</label>
+              <select id="pipeNps" class="standalone-select"></select>
+            </div>
+
+            <div class="field">
+              <label for="pipeSch">Schedule Pipa</label>
+              <select id="pipeSch" class="standalone-select">
+                <option value="40" selected>SCH 40 / STD</option>
+                <option value="80">SCH 80 / XS</option>
+                <option value="10">SCH 10 (s.d. 14")</option>
+                <option value="20">SCH 20 (8" – 24")</option>
+                <option value="160">SCH 160</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pipeFluid">Preset Fluida</label>
+              <select id="pipeFluid" class="standalone-select">
+                <option value="water25" selected>Air 25°C (ρ 997 kg/m³)</option>
+                <option value="chilled7">Chilled Water 7°C (ρ 1000 kg/m³)</option>
+                <option value="hot80">Air Panas 80°C (ρ 972 kg/m³)</option>
+                <option value="diesel">Solar / Diesel 25°C (ρ 850 kg/m³)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pipeMaterial">Material &amp; Kekasaran (ε)</label>
+              <select id="pipeMaterial" class="standalone-select">
+                <option value="0.045" selected>Carbon Steel Baru (0.045 mm)</option>
+                <option value="0.15">Carbon Steel Korosi Ringan (0.15 mm)</option>
+                <option value="0.015">Stainless Steel (0.015 mm)</option>
+                <option value="0.0015">HDPE / PVC (0.0015 mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <strong>Panduan Kecepatan Cairan Umum:</strong> Suction pompa 0.9–1.5 m/s · Discharge / Header utilitas 1.5–3.0 m/s · &gt;3.0 m/s rawan headloss tinggi &amp; erosi.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hasil Hidrolika Pipa</h2>
+              <p class="card-sub" id="pipeSpecSubtitle">NPS 6" (DN 150) — SCH 40</p>
+            </div>
+            <span id="velStatusBadge" class="status-badge status-ok">Ideal Discharge</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label">Kecepatan Aliran (v)</div>
+              <div class="kpi-value" id="outVel">-</div>
+              <div class="kpi-sub" id="outVelFts">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Diameter Dalam (ID)</div>
+              <div class="kpi-value" id="outId">-</div>
+              <div class="kpi-sub" id="outOdWt">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Headloss Total (h<sub>f</sub>)</div>
+              <div class="kpi-value" id="outHfTotal">-</div>
+              <div class="kpi-sub" id="outHf100">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Pressure Drop (ΔP)</div>
+              <div class="kpi-value" id="outDpBar">-</div>
+              <div class="kpi-sub" id="outReRegime">-</div>
+            </div>
+          </div>
+
+          <h3 class="card-title" style="font-size: 0.86rem; margin: 14px 0 8px;">Perbandingan Cepat Ukuran Berdekatan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NPS / DN</th>
+                  <th>ID (mm)</th>
+                  <th>v (m/s)</th>
+                  <th>h<sub>f</sub> / 100m</th>
+                  <th>ΔP Total</th>
+                  <th class="left">Status</th>
+                </tr>
+              </thead>
+              <tbody id="pipeCompareBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TABEL PIPA ASME B36.10M -->
+    <section id="panel-pipe-table" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tabel Referensi Pipa Baja Karbon (ASME B36.10M)</h2>
+            <p class="card-sub">Dimensi OD, ketebalan dinding (t), ID, berat pipa kosong M<sub>pe</sub> = 0.0246615(D−t)t, dan volume air internal.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input type="text" id="pipeSearch" class="standalone-input" placeholder="Cari NPS atau DN (misal: 4, 100, 1-1/2, 200)...">
+          </div>
+          <div class="pill-row" id="tableSchPills" style="margin-bottom: 0;">
+            <button type="button" class="pill active" data-sch="40">SCH 40</button>
+            <button type="button" class="pill" data-sch="80">SCH 80</button>
+            <button type="button" class="pill" data-sch="10">SCH 10</button>
+            <button type="button" class="pill" data-sch="20">SCH 20</button>
+            <button type="button" class="pill" data-sch="160">SCH 160</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>NPS (in)</th>
+                <th>DN</th>
+                <th>OD (mm)</th>
+                <th>Tebal t (mm)</th>
+                <th>ID (mm)</th>
+                <th>Berat (kg/m)</th>
+                <th>Vol. Air (L/m)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="asmeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3B: UDARA TEKAN (COMPRESSED AIR) -->
+    <section id="panel-comp-air" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Sizing Pipa Udara Tekan (Compressed Air)</h2>
+              <p class="card-sub">Hitung kecepatan aktual dan pressure drop pipa udara bertekanan (Darcy-Weisbach) memakai dimensi ASME B36.10M.</p>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="airFad">Debit Udara Bebas (FAD)</label>
+              <div class="input-group">
+                <input type="number" id="airFad" value="25" min="0" step="any">
+                <select id="airFadUnit" aria-label="Satuan debit udara tekan">
+                  <option value="m3min" selected>m³/min</option>
+                  <option value="nm3h">Nm³/h</option>
+                  <option value="cfm">CFM</option>
+                  <option value="ls">L/s</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="airPress">Tekanan Kerja (P<sub>op</sub>)</label>
+              <div class="input-group">
+                <input type="number" id="airPress" value="7.0" min="0.5" step="0.1">
+                <span class="unit-tag">barg</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="airTemp">Temperatur Udara (T)</label>
+              <div class="input-group">
+                <input type="number" id="airTemp" value="35" min="-10" max="150" step="1">
+                <span class="unit-tag">°C</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="airLen">Panjang Pipa Ekivalen (L)</label>
+              <div class="input-group">
+                <input type="number" id="airLen" value="100" min="0" step="any">
+                <span class="unit-tag">m</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="airNps">Ukuran Pipa (NPS / DN)</label>
+              <select id="airNps" class="standalone-select"></select>
+            </div>
+
+            <div class="field">
+              <label for="airSch">Schedule Pipa</label>
+              <select id="airSch" class="standalone-select">
+                <option value="40" selected>SCH 40 / STD</option>
+                <option value="80">SCH 80 / XS</option>
+                <option value="10">SCH 10 (s.d. 14")</option>
+                <option value="20">SCH 20 (8" – 24")</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <strong>Panduan Udara Tekan:</strong> Header utama ideal 6–10 m/s (cabang ≤15 m/s) dengan target ΔP ≤0.1 bar (maks. ~0.3 bar total sistem) agar kompresor tidak boros energi.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Hasil Sizing Udara Tekan</h2>
+              <p class="card-sub" id="airSpecSubtitle">NPS 4" (DN 100) — SCH 40</p>
+            </div>
+            <span id="airStatusBadge" class="status-badge status-ok">Ideal Header</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label">Kecepatan Aktual (v)</div>
+              <div class="kpi-value" id="outAirVel">-</div>
+              <div class="kpi-sub" id="outAirQact">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Pressure Drop (ΔP)</div>
+              <div class="kpi-value" id="outAirDp">-</div>
+              <div class="kpi-sub" id="outAirDpPct">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Densitas Udara (ρ)</div>
+              <div class="kpi-value" id="outAirRho">-</div>
+              <div class="kpi-sub" id="outAirId">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">ΔP per 100 m</div>
+              <div class="kpi-value" id="outAirDp100">-</div>
+              <div class="kpi-sub" id="outAirRe">-</div>
+            </div>
+          </div>
+
+          <h3 class="card-title" style="font-size: 0.86rem; margin: 14px 0 8px;">Perbandingan Cepat Ukuran Berdekatan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>NPS / DN</th>
+                  <th>ID (mm)</th>
+                  <th>v (m/s)</th>
+                  <th>ΔP Total</th>
+                  <th>ΔP (%)</th>
+                  <th class="left">Status</th>
+                </tr>
+              </thead>
+              <tbody id="airCompareBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4B: TABEL BAUT FLANGE ASME B16.5 -->
+    <section id="panel-flange-table" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tabel Baut Flange ASME B16.5 (Class 150 &amp; 300 RF)</h2>
+            <p class="card-sub">Dimensi Flange OD, Bolt Circle Diameter (BCD), jumlah stud bolt, diameter baut, panjang stud RF, dan ukuran kunci Heavy Hex Nut (ASME B18.2.2).</p>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input type="text" id="flangeSearch" class="standalone-input" placeholder="Cari NPS, DN, atau ukuran baut (misal: 6, 150, 3/4)...">
+          </div>
+          <div class="pill-row" id="flangeClassPills" style="margin-bottom: 0;">
+            <button type="button" class="pill active" data-cls="150">Class 150 (150#)</button>
+            <button type="button" class="pill" data-cls="300">Class 300 (300#)</button>
+          </div>
+          <div class="pill-row" id="flangeUnitPills" style="margin-bottom: 0;">
+            <button type="button" class="pill active" data-unit="mm">Metrik (mm)</button>
+            <button type="button" class="pill" data-unit="in">Imperial (in)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>NPS / DN</th>
+                <th id="thFlangeOd">Flange OD (mm)</th>
+                <th id="thFlangeBcd">BCD (mm)</th>
+                <th>Jml Baut</th>
+                <th>Dia. Stud (in)</th>
+                <th id="thFlangeLen">Pjg Stud RF (mm)</th>
+                <th>Kunci Nut (AF)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="flangeTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="note-box">
+          <strong>Catatan Lapangan:</strong> Jumlah mur (Heavy Hex Nut, ASTM A194 Gr. 2H) = 2× jumlah stud bolt per sambungan flange. Panjang stud di atas untuk Raised Face (RF) 1/16" (1.6 mm) standar Class 150 &amp; 300.
+        </div>
+      </div>
+    </section>
+
+        <!-- TAB 5: TERMAL & LISTRIK -->
+    <section id="panel-thermal-elec" class="panel" role="tabpanel">
+      <div class="grid-2 equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Beban Termal Fluida (Sensible Heat)</h2>
+              <p class="card-sub">Q = ṁ · c<sub>p</sub> · ΔT untuk cooling water, chilled water, atau heat exchanger.</p>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="thFlow">Debit Aliran</label>
+              <div class="input-group">
+                <input type="number" id="thFlow" value="50" min="0" step="any">
+                <span class="unit-tag">m³/h</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="thDt">Beda Temperatur (ΔT)</label>
+              <div class="input-group">
+                <input type="number" id="thDt" value="5" min="0" step="any">
+                <span class="unit-tag">°C</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="thRho">Densitas Fluida (ρ)</label>
+              <div class="input-group">
+                <input type="number" id="thRho" value="997" min="1" step="any">
+                <span class="unit-tag">kg/m³</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="thCp">Kalor Jenis (c<sub>p</sub>)</label>
+              <div class="input-group">
+                <input type="number" id="thCp" value="4.186" min="0.1" step="0.001">
+                <span class="unit-tag">kJ/kg·K</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider-space"></div>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label">Beban Termal (kW)</div>
+              <div class="kpi-value" id="outThKw">-</div>
+              <div class="kpi-sub" id="outThMass">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Ton Refrigerasi (TR)</div>
+              <div class="kpi-value" id="outThTr">-</div>
+              <div class="kpi-sub">1 TR = 3.517 kW</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">kcal / jam</div>
+              <div class="kpi-value" id="outThKcal">-</div>
+              <div class="kpi-sub" id="outThBtu">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daya &amp; Arus Listrik (1-Fasa / 3-Fasa)</h2>
+              <p class="card-sub">Hitung cepat FLA / arus beban dari kW atau estimasi kW dari pembacaan ampere.</p>
+            </div>
+          </div>
+
+          <div class="pill-row" id="elecModePills">
+            <button type="button" class="pill active" data-mode="kw2amp">kW → Ampere (A)</button>
+            <button type="button" class="pill" data-mode="amp2kw">Ampere (A) → kW</button>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="elecPhase">Sistem Fasa</label>
+              <select id="elecPhase" class="standalone-select">
+                <option value="3" selected>3-Fasa (√3 × V × I × cos φ)</option>
+                <option value="1">1-Fasa (V × I × cos φ)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="elecVolt">Tegangan (V)</label>
+              <select id="elecVolt" class="standalone-select">
+                <option value="220">220 V</option>
+                <option value="230">230 V</option>
+                <option value="380">380 V</option>
+                <option value="400" selected>400 V</option>
+                <option value="415">415 V</option>
+                <option value="6600">6,600 V (6.6 kV)</option>
+                <option value="20000">20,000 V (20 kV)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="elecInputVal" id="elecInputLabel">Daya Aktif (kW)</label>
+              <div class="input-group">
+                <input type="number" id="elecInputVal" value="30" min="0" step="any">
+                <span class="unit-tag" id="elecInputUnit">kW</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="elecPf">Power Factor (cos φ)</label>
+              <div class="input-group">
+                <input type="number" id="elecPf" value="0.85" min="0.1" max="1" step="0.01">
+                <span class="unit-tag">PF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider-space"></div>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="kpi-label" id="outElecMainLabel">Arus Listrik (I)</div>
+              <div class="kpi-value" id="outElecMain">-</div>
+              <div class="kpi-sub" id="outElecSub">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Daya Semu (S)</div>
+              <div class="kpi-value" id="outElecKva">-</div>
+              <div class="kpi-sub" id="outElecKvar">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Disalin ke clipboard</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. DATA TERVERIFIKASI: ASME B36.10M (OD & Tebal Dinding mm)
+      // ============================================================
+      const ASME_PIPES = [
+        { nps: '1/2',   dn: 15,  od: 21.3,  sch: { 10: 2.11, 20: null, 40: 2.77,  80: 3.73,  160: 4.78  } },
+        { nps: '3/4',   dn: 20,  od: 26.7,  sch: { 10: 2.11, 20: null, 40: 2.87,  80: 3.91,  160: 5.56  } },
+        { nps: '1',     dn: 25,  od: 33.4,  sch: { 10: 2.77, 20: null, 40: 3.38,  80: 4.55,  160: 6.35  } },
+        { nps: '1-1/4', dn: 32,  od: 42.2,  sch: { 10: 2.77, 20: null, 40: 3.56,  80: 4.85,  160: 6.35  } },
+        { nps: '1-1/2', dn: 40,  od: 48.3,  sch: { 10: 2.77, 20: null, 40: 3.68,  80: 5.08,  160: 7.14  } },
+        { nps: '2',     dn: 50,  od: 60.3,  sch: { 10: 2.77, 20: null, 40: 3.91,  80: 5.54,  160: 8.74  } },
+        { nps: '2-1/2', dn: 65,  od: 73.0,  sch: { 10: 3.05, 20: null, 40: 5.16,  80: 7.01,  160: 9.53  } },
+        { nps: '3',     dn: 80,  od: 88.9,  sch: { 10: 3.05, 20: null, 40: 5.49,  80: 7.62,  160: 11.13 } },
+        { nps: '4',     dn: 100, od: 114.3, sch: { 10: 3.05, 20: null, 40: 6.02,  80: 8.56,  160: 13.49 } },
+        { nps: '5',     dn: 125, od: 141.3, sch: { 10: 3.40, 20: null, 40: 6.55,  80: 9.53,  160: 15.88 } },
+        { nps: '6',     dn: 150, od: 168.3, sch: { 10: 3.40, 20: null, 40: 7.11,  80: 10.97, 160: 18.26 } },
+        { nps: '8',     dn: 200, od: 219.1, sch: { 10: 3.76, 20: 6.35, 40: 8.18,  80: 12.70, 160: 23.01 } },
+        { nps: '10',    dn: 250, od: 273.0, sch: { 10: 4.19, 20: 6.35, 40: 9.27,  80: 15.09, 160: 28.58 } },
+        { nps: '12',    dn: 300, od: 323.8, sch: { 10: 4.57, 20: 6.35, 40: 10.31, 80: 17.48, 160: 33.32 } },
+        { nps: '14',    dn: 350, od: 355.6, sch: { 10: 6.35, 20: 7.92, 40: 11.13, 80: 19.05, 160: 35.71 } },
+        { nps: '16',    dn: 400, od: 406.4, sch: { 10: null, 20: 7.92, 40: 12.70, 80: 21.44, 160: 40.49 } },
+        { nps: '18',    dn: 450, od: 457.2, sch: { 10: null, 20: 7.92, 40: 14.27, 80: 23.83, 160: 45.24 } },
+        { nps: '20',    dn: 500, od: 508.0, sch: { 10: null, 20: 9.53, 40: 15.09, 80: 26.19, 160: 50.01 } },
+        { nps: '24',    dn: 600, od: 609.6, sch: { 10: null, 20: 9.53, 40: 17.48, 80: 30.96, 160: 59.54 } }
+      ];
+
+      const IEC_MOTORS_KW = [
+        0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37,
+        45, 55, 75, 90, 110, 132, 160, 200, 250, 315, 355, 400, 450, 500
+      ];
+
+      // Data terverifikasi ASME B16.5 Class 150 & 300 (in) + ASME B18.2.2 Heavy Hex Nut AF
+      const NUT_WRENCH_MAP = {
+        '1/2':   { inStr: '7/8"',    mm: 22 },
+        '5/8':   { inStr: '1-1/16"', mm: 27 },
+        '3/4':   { inStr: '1-1/4"',  mm: 32 },
+        '7/8':   { inStr: '1-7/16"', mm: 37 },
+        '1':     { inStr: '1-5/8"',  mm: 41 },
+        '1-1/8': { inStr: '1-13/16"',mm: 46 },
+        '1-1/4': { inStr: '2"',      mm: 51 },
+        '1-1/2': { inStr: '2-3/8"',  mm: 60 }
+      };
+
+      const ASME_FLANGES = {
+        150: [
+          { nps: '1/2',   dn: 15,  odIn: 3.50,  bcdIn: 2.375, qty: 4,  dia: '1/2',   lenIn: 2.25 },
+          { nps: '3/4',   dn: 20,  odIn: 3.875, bcdIn: 2.75,  qty: 4,  dia: '1/2',   lenIn: 2.50 },
+          { nps: '1',     dn: 25,  odIn: 4.25,  bcdIn: 3.125, qty: 4,  dia: '1/2',   lenIn: 2.50 },
+          { nps: '1-1/4', dn: 32,  odIn: 4.625, bcdIn: 3.50,  qty: 4,  dia: '1/2',   lenIn: 2.75 },
+          { nps: '1-1/2', dn: 40,  odIn: 5.00,  bcdIn: 3.875, qty: 4,  dia: '1/2',   lenIn: 2.75 },
+          { nps: '2',     dn: 50,  odIn: 6.00,  bcdIn: 4.75,  qty: 4,  dia: '5/8',   lenIn: 3.25 },
+          { nps: '2-1/2', dn: 65,  odIn: 7.00,  bcdIn: 5.50,  qty: 4,  dia: '5/8',   lenIn: 3.50 },
+          { nps: '3',     dn: 80,  odIn: 7.50,  bcdIn: 6.00,  qty: 4,  dia: '5/8',   lenIn: 3.50 },
+          { nps: '4',     dn: 100, odIn: 9.00,  bcdIn: 7.50,  qty: 8,  dia: '5/8',   lenIn: 3.50 },
+          { nps: '5',     dn: 125, odIn: 10.00, bcdIn: 8.50,  qty: 8,  dia: '3/4',   lenIn: 3.75 },
+          { nps: '6',     dn: 150, odIn: 11.00, bcdIn: 9.50,  qty: 8,  dia: '3/4',   lenIn: 4.00 },
+          { nps: '8',     dn: 200, odIn: 13.50, bcdIn: 11.75, qty: 8,  dia: '3/4',   lenIn: 4.25 },
+          { nps: '10',    dn: 250, odIn: 16.00, bcdIn: 14.25, qty: 12, dia: '7/8',   lenIn: 4.50 },
+          { nps: '12',    dn: 300, odIn: 19.00, bcdIn: 17.00, qty: 12, dia: '7/8',   lenIn: 4.75 },
+          { nps: '14',    dn: 350, odIn: 21.00, bcdIn: 18.75, qty: 12, dia: '1',     lenIn: 5.25 },
+          { nps: '16',    dn: 400, odIn: 23.50, bcdIn: 21.25, qty: 16, dia: '1',     lenIn: 5.25 },
+          { nps: '18',    dn: 450, odIn: 25.00, bcdIn: 22.75, qty: 16, dia: '1-1/8', lenIn: 5.75 },
+          { nps: '20',    dn: 500, odIn: 27.50, bcdIn: 25.00, qty: 20, dia: '1-1/8', lenIn: 6.25 },
+          { nps: '24',    dn: 600, odIn: 32.00, bcdIn: 29.50, qty: 20, dia: '1-1/4', lenIn: 6.75 }
+        ],
+        300: [
+          { nps: '1/2',   dn: 15,  odIn: 3.75,  bcdIn: 2.625, qty: 4,  dia: '1/2',   lenIn: 2.50 },
+          { nps: '3/4',   dn: 20,  odIn: 4.625, bcdIn: 3.25,  qty: 4,  dia: '5/8',   lenIn: 3.00 },
+          { nps: '1',     dn: 25,  odIn: 4.875, bcdIn: 3.50,  qty: 4,  dia: '5/8',   lenIn: 3.00 },
+          { nps: '1-1/4', dn: 32,  odIn: 5.25,  bcdIn: 3.875, qty: 4,  dia: '5/8',   lenIn: 3.25 },
+          { nps: '1-1/2', dn: 40,  odIn: 6.125, bcdIn: 4.50,  qty: 4,  dia: '3/4',   lenIn: 3.50 },
+          { nps: '2',     dn: 50,  odIn: 6.50,  bcdIn: 5.00,  qty: 8,  dia: '5/8',   lenIn: 3.50 },
+          { nps: '2-1/2', dn: 65,  odIn: 7.50,  bcdIn: 5.875, qty: 8,  dia: '3/4',   lenIn: 4.00 },
+          { nps: '3',     dn: 80,  odIn: 8.25,  bcdIn: 6.625, qty: 8,  dia: '3/4',   lenIn: 4.25 },
+          { nps: '4',     dn: 100, odIn: 10.00, bcdIn: 7.875, qty: 8,  dia: '3/4',   lenIn: 4.50 },
+          { nps: '5',     dn: 125, odIn: 11.00, bcdIn: 9.25,  qty: 8,  dia: '3/4',   lenIn: 4.75 },
+          { nps: '6',     dn: 150, odIn: 12.50, bcdIn: 10.625,qty: 12, dia: '3/4',   lenIn: 4.75 },
+          { nps: '8',     dn: 200, odIn: 15.00, bcdIn: 13.00, qty: 12, dia: '7/8',   lenIn: 5.50 },
+          { nps: '10',    dn: 250, odIn: 17.50, bcdIn: 15.25, qty: 16, dia: '1',     lenIn: 6.25 },
+          { nps: '12',    dn: 300, odIn: 20.50, bcdIn: 17.75, qty: 16, dia: '1-1/8', lenIn: 6.75 },
+          { nps: '14',    dn: 350, odIn: 23.00, bcdIn: 20.25, qty: 20, dia: '1-1/8', lenIn: 7.00 },
+          { nps: '16',    dn: 400, odIn: 25.50, bcdIn: 22.50, qty: 20, dia: '1-1/4', lenIn: 7.50 },
+          { nps: '18',    dn: 450, odIn: 28.00, bcdIn: 24.75, qty: 24, dia: '1-1/4', lenIn: 7.75 },
+          { nps: '20',    dn: 500, odIn: 30.50, bcdIn: 27.00, qty: 24, dia: '1-1/4', lenIn: 8.00 },
+          { nps: '24',    dn: 600, odIn: 36.00, bcdIn: 32.00, qty: 24, dia: '1-1/2', lenIn: 9.00 }
+        ]
+      };
+
+      const FLUID_PRESETS = {
+        water25:  { name: 'Air 25°C',          rho: 997.0,  nu: 0.893e-6 },
+        chilled7: { name: 'Chilled Water 7°C', rho: 999.9,  nu: 1.428e-6 },
+        hot80:    { name: 'Air Panas 80°C',    rho: 971.8,  nu: 0.365e-6 },
+        diesel:   { name: 'Solar/Diesel 25°C', rho: 850.0,  nu: 3.50e-6  }
+      };
+
+      // ============================================================
+      // 2. DEFINISI KONVERSI SATUAN
+      // ============================================================
+      const CONV_CATEGORIES = {
+        flow: {
+          label: 'Debit (Flow)',
+          base: 'm3h',
+          units: [
+            { id: 'm3h',  sym: 'm³/h',    name: 'Meter kubik per jam',    toBase: v => v,                fromBase: v => v },
+            { id: 'lpm',  sym: 'L/min',   name: 'Liter per menit',        toBase: v => v * 0.06,         fromBase: v => v / 0.06 },
+            { id: 'ls',   sym: 'L/s',     name: 'Liter per detik',        toBase: v => v * 3.6,          fromBase: v => v / 3.6 },
+            { id: 'gpm',  sym: 'US GPM',  name: 'US Gallon per menit',    toBase: v => v * 0.2271247,    fromBase: v => v / 0.2271247 },
+            { id: 'cfm',  sym: 'CFM',     name: 'Cubic feet per menit',   toBase: v => v * 1.6990108,    fromBase: v => v / 1.6990108 },
+            { id: 'bbld', sym: 'bbl/day', name: 'Oil barrel per hari',    toBase: v => v * 0.00662447,   fromBase: v => v / 0.00662447 }
+          ]
+        },
+        pressure: {
+          label: 'Tekanan',
+          base: 'bar',
+          units: [
+            { id: 'bar',   sym: 'bar',     name: 'Bar (100 kPa)',         toBase: v => v,                fromBase: v => v },
+            { id: 'kpa',   sym: 'kPa',     name: 'Kilopascal',            toBase: v => v / 100,          fromBase: v => v * 100 },
+            { id: 'mpa',   sym: 'MPa',     name: 'Megapascal',            toBase: v => v * 10,           fromBase: v => v / 10 },
+            { id: 'psi',   sym: 'psi',     name: 'Pound per sq. inch',    toBase: v => v / 14.5037738,   fromBase: v => v * 14.5037738 },
+            { id: 'kgcm2', sym: 'kgf/cm²', name: 'Kilogram-force / cm²',  toBase: v => v * 0.980665,     fromBase: v => v / 0.980665 },
+            { id: 'mh2o',  sym: 'mH₂O',    name: 'Meter kolom air (4°C)', toBase: v => v * 0.0980665,    fromBase: v => v / 0.0980665 },
+            { id: 'mmhg',  sym: 'mmHg',    name: 'Milimeter air raksa',   toBase: v => v * 0.001333224,  fromBase: v => v / 0.001333224 }
+          ]
+        },
+        power: {
+          label: 'Daya (Power)',
+          base: 'kw',
+          units: [
+            { id: 'kw',    sym: 'kW',      name: 'Kilowatt',              toBase: v => v,                fromBase: v => v },
+            { id: 'hp',    sym: 'HP',      name: 'Horsepower (Mekanik)',  toBase: v => v * 0.745699872,  fromBase: v => v / 0.745699872 },
+            { id: 'ps',    sym: 'PS',      name: 'Horsepower Metrik',     toBase: v => v * 0.73549875,   fromBase: v => v / 0.73549875 },
+            { id: 'tr',    sym: 'TR',      name: 'Ton of Refrigeration',  toBase: v => v * 3.51685284,   fromBase: v => v / 3.51685284 },
+            { id: 'btuh',  sym: 'BTU/h',   name: 'BTU per jam',           toBase: v => v * 0.0002930711, fromBase: v => v / 0.0002930711 },
+            { id: 'kcalh', sym: 'kcal/h',  name: 'Kilokalori per jam',    toBase: v => v * 0.001163,     fromBase: v => v / 0.001163 }
+          ]
+        },
+        temp: {
+          label: 'Temperatur',
+          base: 'c',
+          units: [
+            { id: 'c', sym: '°C', name: 'Celsius',    toBase: v => v,                  fromBase: v => v },
+            { id: 'f', sym: '°F', name: 'Fahrenheit', toBase: v => (v - 32) * 5 / 9,   fromBase: v => (v * 9 / 5) + 32 },
+            { id: 'k', sym: 'K',  name: 'Kelvin',     toBase: v => v - 273.15,         fromBase: v => v + 273.15 }
+          ]
+        },
+        length: {
+          label: 'Panjang',
+          base: 'mm',
+          units: [
+            { id: 'mm', sym: 'mm', name: 'Milimeter', toBase: v => v,          fromBase: v => v },
+            { id: 'cm', sym: 'cm', name: 'Sentimeter',toBase: v => v * 10,     fromBase: v => v / 10 },
+            { id: 'm',  sym: 'm',  name: 'Meter',     toBase: v => v * 1000,   fromBase: v => v / 1000 },
+            { id: 'in', sym: 'in', name: 'Inci',      toBase: v => v * 25.4,   fromBase: v => v / 25.4 },
+            { id: 'ft', sym: 'ft', name: 'Kaki (ft)', toBase: v => v * 304.8,  fromBase: v => v / 304.8 }
+          ]
+        },
+        velocity: {
+          label: 'Kecepatan',
+          base: 'ms',
+          units: [
+            { id: 'ms',  sym: 'm/s',  name: 'Meter per detik', toBase: v => v,          fromBase: v => v },
+            { id: 'fts', sym: 'ft/s', name: 'Feet per detik',  toBase: v => v * 0.3048, fromBase: v => v / 0.3048 },
+            { id: 'kmh', sym: 'km/h', name: 'Kilometer / jam', toBase: v => v / 3.6,    fromBase: v => v * 3.6 }
+          ]
+        },
+        torque: {
+          label: 'Torsi',
+          base: 'nm',
+          units: [
+            { id: 'nm',    sym: 'N·m',    name: 'Newton-meter',    toBase: v => v,            fromBase: v => v },
+            { id: 'kgfm',  sym: 'kgf·m',  name: 'Kilogram-meter',  toBase: v => v * 9.80665,  fromBase: v => v / 9.80665 },
+            { id: 'lbfft', sym: 'lbf·ft', name: 'Pound-foot',      toBase: v => v * 1.355818, fromBase: v => v / 1.355818 }
+          ]
+        }
+      };
+
+      // ============================================================
+      // 3. STATE & HELPERS
+      // ============================================================
+      const state = {
+        tab: 'converter',
+        convCat: 'flow',
+        tableSch: '40',
+        elecMode: 'kw2amp',
+        lastPumpSummary: '',
+        npshCfg: 'flooded',
+        flangeCls: '150',
+        flangeUnit: 'mm'
+      };
+
+      function safeNum(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : (fallback !== undefined ? fallback : 0);
+      }
+
+      function fmt(val, mode) {
+        if (!Number.isFinite(val)) return '—';
+        if (mode && mode !== 'auto') {
+          return val.toLocaleString('en-US', {
+            minimumFractionDigits: Number(mode),
+            maximumFractionDigits: Number(mode)
+          });
+        }
+        const abs = Math.abs(val);
+        if (abs === 0) return '0';
+        if (abs >= 100000 || abs < 0.001) return val.toExponential(3);
+        const dec = abs >= 100 ? 2 : (abs >= 1 ? 3 : 4);
+        return Number(val.toFixed(dec)).toLocaleString('en-US', { maximumFractionDigits: dec });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('Disalin: ' + text),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Disalin: ' + text);
+        } catch (e) {
+          showToast('Gagal menyalin otomatis');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function savePref(k, v) {
+        try { localStorage.setItem('utilicalc_' + k, v); } catch (e) {}
+      }
+      function loadPref(k, fallback) {
+        try { return localStorage.getItem('utilicalc_' + k) || fallback; } catch (e) { return fallback; }
+      }
+
+      // ============================================================
+      // 4. TEMA & NAVIGASI TAB
+      // ============================================================
+      const themeBtn = document.getElementById('themeToggle');
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+        savePref('theme', theme);
+      }
+      applyTheme(loadPref('theme', 'light'));
+
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      function switchTab(tabId) {
+        state.tab = tabId;
+        tabBtns.forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel').forEach(p => {
+          p.classList.toggle('active', p.id === 'panel-' + tabId);
+        });
+        savePref('tab', tabId);
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ============================================================
+      // 5. MODUL 1: KONVERSI SATUAN
+      // ============================================================
+      const convPillsEl = document.getElementById('convCategoryPills');
+      const convFromEl = document.getElementById('convFromUnit');
+      const convValEl = document.getElementById('convValue');
+      const convPrecEl = document.getElementById('convPrecision');
+      const convGridEl = document.getElementById('convResultsGrid');
+
+      function renderConvCategoryPills() {
+        convPillsEl.innerHTML = '';
+        Object.keys(CONV_CATEGORIES).forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (state.convCat === key ? ' active' : '');
+          btn.textContent = CONV_CATEGORIES[key].label;
+          btn.addEventListener('click', () => {
+            state.convCat = key;
+            renderConvCategoryPills();
+            populateConvUnits();
+            renderConvResults();
+          });
+          convPillsEl.appendChild(btn);
+        });
+      }
+
+      function populateConvUnits() {
+        const cat = CONV_CATEGORIES[state.convCat];
+        convFromEl.innerHTML = '';
+        cat.units.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = u.sym;
+          convFromEl.appendChild(opt);
+        });
+        convFromEl.value = cat.base;
+      }
+
+      function renderConvResults() {
+        const cat = CONV_CATEGORIES[state.convCat];
+        const raw = safeNum(convValEl.value, 0);
+        const fromId = convFromEl.value;
+        const fromUnit = cat.units.find(u => u.id === fromId) || cat.units[0];
+        const baseVal = fromUnit.toBase(raw);
+        const prec = convPrecEl.value;
+
+        convGridEl.innerHTML = '';
+        cat.units.forEach(u => {
+          const converted = u.fromBase(baseVal);
+          const display = fmt(converted, prec);
+          const card = document.createElement('div');
+          card.className = 'conv-card' + (u.id === fromId ? ' source-unit' : '');
+          card.innerHTML =
+            '<div class="conv-top">' +
+              '<span class="conv-unit">' + u.sym + '</span>' +
+              '<button type="button" class="copy-mini">Salin</button>' +
+            '</div>' +
+            '<div class="conv-val">' + display + '</div>' +
+            '<div class="conv-name">' + u.name + '</div>';
+          card.querySelector('.copy-mini').addEventListener('click', () => {
+            copyText(display + ' ' + u.sym);
+          });
+          convGridEl.appendChild(card);
+        });
+      }
+
+      convValEl.addEventListener('input', renderConvResults);
+      convFromEl.addEventListener('change', renderConvResults);
+      convPrecEl.addEventListener('change', renderConvResults);
+
+      // ============================================================
+      // 6. MODUL 2: POMPA & HIDROLIKA
+      // ============================================================
+      const pumpInputs = [
+        'pumpFlow', 'pumpFlowUnit', 'pumpHead', 'pumpHeadUnit',
+        'pumpSg', 'pumpEff', 'motorEff', 'motorMargin', 'pumpVolt', 'pumpPf'
+      ];
+
+      document.querySelectorAll('#fluidSgPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#fluidSgPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          document.getElementById('pumpSg').value = pill.dataset.sg;
+          calcPump();
+          syncQuickHeadFromBar();
+        });
+      });
+
+      function calcPump() {
+        const qRaw = Math.max(0, safeNum(document.getElementById('pumpFlow').value, 0));
+        const qUnit = document.getElementById('pumpFlowUnit').value;
+        const hRaw = Math.max(0, safeNum(document.getElementById('pumpHead').value, 0));
+        const hUnit = document.getElementById('pumpHeadUnit').value;
+        const sg = Math.max(0.05, safeNum(document.getElementById('pumpSg').value, 1));
+        const etaP = Math.min(100, Math.max(1, safeNum(document.getElementById('pumpEff').value, 72))) / 100;
+        const etaM = Math.min(100, Math.max(1, safeNum(document.getElementById('motorEff').value, 92))) / 100;
+        const margin = Math.max(0, safeNum(document.getElementById('motorMargin').value, 15)) / 100;
+        const volt = safeNum(document.getElementById('pumpVolt').value, 400);
+        const pf = Math.min(1, Math.max(0.1, safeNum(document.getElementById('pumpPf').value, 0.85)));
+
+        document.getElementById('quickSgLabel').textContent = sg.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        const npshSgEl = document.getElementById('npshSgLabel');
+        if (npshSgEl) npshSgEl.textContent = sg.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        if (typeof calcNpsh === 'function') calcNpsh();
+
+        // Konversi debit ke m3/h
+        let qM3h = qRaw;
+        if (qUnit === 'gpm') qM3h = qRaw * 0.2271247;
+        else if (qUnit === 'lpm') qM3h = qRaw * 0.06;
+        else if (qUnit === 'ls') qM3h = qRaw * 3.6;
+
+        // Konversi head ke meter kolom fluida
+        let hM = hRaw;
+        if (hUnit === 'bar') hM = (hRaw * 100) / (9.80665 * sg);
+        else if (hUnit === 'psi') hM = (hRaw * 6.894757) / (9.80665 * sg);
+        else if (hUnit === 'ft') hM = hRaw * 0.3048;
+
+        const phKw = (qM3h * hM * sg * 9.80665) / 3600;
+        const pbKw = phKw / etaP;
+        const pinKw = pbKw / etaM;
+        const reqMotorKw = pbKw * (1 + margin);
+
+        let iecKw = IEC_MOTORS_KW.find(r => r >= reqMotorKw);
+        const iecText = iecKw ? (iecKw + ' kW') : ('>' + IEC_MOTORS_KW[IEC_MOTORS_KW.length - 1] + ' kW');
+        const actualMarginPct = pbKw > 0 && iecKw ? ((iecKw - pbKw) / pbKw) * 100 : 0;
+
+        const currentA = volt > 0 ? (pinKw * 1000) / (Math.sqrt(3) * volt * pf) : 0;
+
+        document.getElementById('outPh').textContent = fmt(phKw, '2') + ' kW';
+        document.getElementById('outPhHp').textContent = fmt(phKw / 0.7457, '2') + ' HP';
+        document.getElementById('outPb').textContent = fmt(pbKw, '2') + ' kW';
+        document.getElementById('outPbHp').textContent = fmt(pbKw / 0.7457, '2') + ' HP';
+        document.getElementById('outPin').textContent = fmt(pinKw, '2') + ' kW';
+        document.getElementById('outCurrent').textContent = '≈ ' + fmt(currentA, '1') + ' A @ ' + volt + 'V';
+        document.getElementById('outIec').textContent = iecText;
+        document.getElementById('outMarginActual').textContent = iecKw && pbKw > 0
+          ? ('Margin aktual +' + fmt(actualMarginPct, '1') + '% dr BHP')
+          : 'Di luar tabel standar';
+
+        state.lastPumpSummary =
+          'Pompa Q=' + fmt(qM3h, '1') + ' m3/h, H=' + fmt(hM, '1') + ' m (SG ' + sg + ') | ' +
+          'Ph=' + fmt(phKw, '2') + ' kW, BHP=' + fmt(pbKw, '2') + ' kW, Input=' + fmt(pinKw, '2') +
+          ' kW (' + fmt(currentA, '1') + ' A @' + volt + 'V), Rek. Motor IEC: ' + iecText;
+
+        renderPumpChart(phKw, pbKw, pinKw, iecKw || reqMotorKw);
+      }
+
+      function renderPumpChart(ph, pb, pin, iec) {
+        const svg = document.getElementById('pumpChartSvg');
+        const maxVal = Math.max(ph, pb, pin, iec, 1);
+        const rows = [
+          { label: 'Hydraulic (Ph)', val: ph, color: '#0284c7' },
+          { label: 'Shaft / BHP',    val: pb, color: '#0d9488' },
+          { label: 'Motor Input',    val: pin, color: '#d97706' },
+          { label: 'Rating IEC',     val: iec, color: '#0f4c81' }
+        ];
+        const barLeft = 128;
+        const barMaxW = 305;
+        let html = '';
+        rows.forEach((r, idx) => {
+          const y = 16 + idx * 42;
+          const w = Math.max(2, (r.val / maxVal) * barMaxW);
+          html +=
+            '<text x="6" y="' + (y + 18) + '" font-size="12" font-weight="600" fill="currentColor" opacity="0.85">' + r.label + '</text>' +
+            '<rect x="' + barLeft + '" y="' + y + '" width="' + barMaxW + '" height="24" rx="5" fill="currentColor" opacity="0.08"></rect>' +
+            '<rect x="' + barLeft + '" y="' + y + '" width="' + w.toFixed(1) + '" height="24" rx="5" fill="' + r.color + '"></rect>' +
+            '<text x="' + (barLeft + barMaxW + 8) + '" y="' + (y + 17) + '" font-size="12" font-family="monospace" font-weight="700" fill="currentColor">' + fmt(r.val, '2') + ' kW</text>';
+        });
+        svg.innerHTML = html;
+      }
+
+      pumpInputs.forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcPump);
+        el.addEventListener('change', calcPump);
+      });
+
+      document.getElementById('copyPumpSummary').addEventListener('click', () => {
+        copyText(state.lastPumpSummary);
+      });
+
+      // Sub-kalkulator Tekanan <-> Head
+      const quickBarEl = document.getElementById('quickBar');
+      const quickHeadEl = document.getElementById('quickHeadM');
+
+      function syncQuickHeadFromBar() {
+        const sg = Math.max(0.05, safeNum(document.getElementById('pumpSg').value, 1));
+        const bar = safeNum(quickBarEl.value, 0);
+        const m = (bar * 100) / (9.80665 * sg);
+        quickHeadEl.value = m.toFixed(2);
+      }
+      function syncQuickBarFromHead() {
+        const sg = Math.max(0.05, safeNum(document.getElementById('pumpSg').value, 1));
+        const m = safeNum(quickHeadEl.value, 0);
+        const bar = (m * 9.80665 * sg) / 100;
+        quickBarEl.value = bar.toFixed(3);
+      }
+      quickBarEl.addEventListener('input', syncQuickHeadFromBar);
+      quickHeadEl.addEventListener('input', syncQuickBarFromHead);
+
+      // ============================================================
+      // 7. MODUL 3: SIZING PIPA & HEADLOSS
+      // ============================================================
+      const pipeNpsEl = document.getElementById('pipeNps');
+      const pipeSchEl = document.getElementById('pipeSch');
+
+      function populatePipeSelect() {
+        pipeNpsEl.innerHTML = '';
+        ASME_PIPES.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = 'NPS ' + p.nps + '" (DN ' + p.dn + ' · OD ' + p.od + ' mm)';
+          pipeNpsEl.appendChild(opt);
+        });
+        pipeNpsEl.value = '10'; // Default NPS 6" (DN 150)
+      }
+
+      function computePipeHydraulics(pipeObj, schKey, qM3h, lengthM, fluid, epsMm) {
+        const wt = pipeObj.sch[schKey];
+        if (!wt) return null;
+        const idMm = pipeObj.od - 2 * wt;
+        if (idMm <= 0) return null;
+        const idM = idMm / 1000;
+        const area = Math.PI * idM * idM / 4;
+        const qM3s = qM3h / 3600;
+        const vel = area > 0 ? qM3s / area : 0;
+        const re = fluid.nu > 0 ? (vel * idM) / fluid.nu : 0;
+
+        let f = 0;
+        let regime = 'Nol';
+        if (re > 0 && re < 2300) {
+          f = 64 / re;
+          regime = 'Laminar';
+        } else if (re >= 2300) {
+          const relRough = (epsMm / 1000) / idM;
+          const denom = Math.log10((relRough / 3.7) + (5.74 / Math.pow(re, 0.9)));
+          f = 0.25 / (denom * denom);
+          regime = re < 4000 ? 'Transisi' : 'Turbulen';
+        }
+
+        const g = 9.80665;
+        const hfTotal = idM > 0 ? f * (lengthM / idM) * (vel * vel) / (2 * g) : 0;
+        const hf100 = idM > 0 ? f * (100 / idM) * (vel * vel) / (2 * g) : 0;
+        const dpBar = (fluid.rho * g * hfTotal) / 1e5;
+
+        let status = { text: 'Rendah (<0.9 m/s)', cls: 'status-warn' };
+        if (vel === 0) status = { text: 'Tanpa Aliran', cls: 'status-warn' };
+        else if (vel >= 0.9 && vel <= 1.5) status = { text: 'Ideal Suction', cls: 'status-ok' };
+        else if (vel > 1.5 && vel <= 3.0) status = { text: 'Ideal Discharge', cls: 'status-ok' };
+        else if (vel > 3.0) status = { text: 'Tinggi (>3.0 m/s)', cls: 'status-danger' };
+
+        return { idMm, wt, vel, re, f, regime, hfTotal, hf100, dpBar, status };
+      }
+
+      function calcPipeSizing() {
+        const idx = parseInt(pipeNpsEl.value, 10) || 0;
+        const schKey = pipeSchEl.value;
+        const qRaw = Math.max(0, safeNum(document.getElementById('pipeFlow').value, 0));
+        const qUnit = document.getElementById('pipeFlowUnit').value;
+        const lengthM = Math.max(0, safeNum(document.getElementById('pipeLength').value, 100));
+        const fluid = FLUID_PRESETS[document.getElementById('pipeFluid').value] || FLUID_PRESETS.water25;
+        const epsMm = safeNum(document.getElementById('pipeMaterial').value, 0.045);
+
+        let qM3h = qRaw;
+        if (qUnit === 'gpm') qM3h = qRaw * 0.2271247;
+        else if (qUnit === 'ls') qM3h = qRaw * 3.6;
+
+        const pipeObj = ASME_PIPES[idx];
+        const res = computePipeHydraulics(pipeObj, schKey, qM3h, lengthM, fluid, epsMm);
+
+        document.getElementById('pipeSpecSubtitle').textContent =
+          'NPS ' + pipeObj.nps + '" (DN ' + pipeObj.dn + ') — SCH ' + schKey + ' · ' + fluid.name;
+
+        const badge = document.getElementById('velStatusBadge');
+        if (!res) {
+          badge.className = 'status-badge status-warn';
+          badge.textContent = 'SCH ' + schKey + ' tidak tersedia';
+          document.getElementById('outVel').textContent = '—';
+          document.getElementById('outVelFts').textContent = 'Pilih SCH 40 / 80 / 160';
+          document.getElementById('outId').textContent = '—';
+          document.getElementById('outOdWt').textContent = 'OD ' + pipeObj.od + ' mm';
+          document.getElementById('outHfTotal').textContent = '—';
+          document.getElementById('outHf100').textContent = '—';
+          document.getElementById('outDpBar').textContent = '—';
+          document.getElementById('outReRegime').textContent = '—';
+        } else {
+          badge.className = 'status-badge ' + res.status.cls;
+          badge.textContent = res.status.text;
+          document.getElementById('outVel').textContent = fmt(res.vel, '2') + ' m/s';
+          document.getElementById('outVelFts').textContent = fmt(res.vel / 0.3048, '2') + ' ft/s';
+          document.getElementById('outId').textContent = fmt(res.idMm, '2') + ' mm';
+          document.getElementById('outOdWt').textContent = 'OD ' + pipeObj.od + ' · t ' + res.wt + ' mm';
+          document.getElementById('outHfTotal').textContent = fmt(res.hfTotal, '2') + ' m';
+          document.getElementById('outHf100').textContent = fmt(res.hf100, '2') + ' m / 100 m';
+          document.getElementById('outDpBar').textContent = fmt(res.dpBar, '3') + ' bar';
+          document.getElementById('outReRegime').textContent = 'Re ' + (res.re > 0 ? res.re.toExponential(2) : '0') + ' (' + res.regime + ')';
+        }
+
+        // Tabel perbandingan ukuran berdekatan
+        const tbody = document.getElementById('pipeCompareBody');
+        tbody.innerHTML = '';
+        const indices = [idx - 1, idx, idx + 1].filter(i => i >= 0 && i < ASME_PIPES.length);
+        indices.forEach(i => {
+          const p = ASME_PIPES[i];
+          const r = computePipeHydraulics(p, schKey, qM3h, lengthM, fluid, epsMm);
+          const tr = document.createElement('tr');
+          if (i === idx) tr.className = 'row-active';
+          if (!r) {
+            tr.innerHTML =
+              '<td>NPS ' + p.nps + '" (DN ' + p.dn + ')</td>' +
+              '<td colspan="5" class="left">SCH ' + schKey + ' tidak tersedia pada ukuran ini</td>';
+          } else {
+            tr.innerHTML =
+              '<td>NPS ' + p.nps + '" (DN ' + p.dn + ')</td>' +
+              '<td>' + fmt(r.idMm, '1') + '</td>' +
+              '<td>' + fmt(r.vel, '2') + '</td>' +
+              '<td>' + fmt(r.hf100, '2') + ' m</td>' +
+              '<td>' + fmt(r.dpBar, '3') + ' bar</td>' +
+              '<td class="left"><span class="status-badge ' + r.status.cls + '">' + r.status.text + '</span></td>';
+          }
+          tbody.appendChild(tr);
+        });
+      }
+
+      ['pipeFlow', 'pipeFlowUnit', 'pipeLength', 'pipeNps', 'pipeSch', 'pipeFluid', 'pipeMaterial'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcPipeSizing);
+        el.addEventListener('change', calcPipeSizing);
+      });
+
+      // ============================================================
+      // 8. MODUL 4: TABEL REFERENSI ASME B36.10M
+      // ============================================================
+      const pipeSearchEl = document.getElementById('pipeSearch');
+      const asmeBodyEl = document.getElementById('asmeTableBody');
+
+      document.querySelectorAll('#tableSchPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#tableSchPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.tableSch = pill.dataset.sch;
+          renderAsmeTable();
+        });
+      });
+
+      function renderAsmeTable() {
+        const q = (pipeSearchEl.value || '').trim().toLowerCase();
+        const sch = state.tableSch;
+        asmeBodyEl.innerHTML = '';
+
+        ASME_PIPES.forEach((p, idx) => {
+          const match = !q ||
+            p.nps.toLowerCase().includes(q) ||
+            String(p.dn).includes(q) ||
+            ('dn ' + p.dn).includes(q) ||
+            ('dn' + p.dn).includes(q);
+          if (!match) return;
+
+          const wt = p.sch[sch];
+          const tr = document.createElement('tr');
+          if (!wt) {
+            tr.innerHTML =
+              '<td>' + p.nps + '"</td>' +
+              '<td>DN ' + p.dn + '</td>' +
+              '<td>' + p.od.toFixed(1) + '</td>' +
+              '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>';
+          } else {
+            const idMm = p.od - 2 * wt;
+            const weightKgM = 0.0246615 * (p.od - wt) * wt;
+            const volLM = (Math.PI * idMm * idMm) / 4000;
+            tr.innerHTML =
+              '<td><strong>' + p.nps + '"</strong></td>' +
+              '<td>DN ' + p.dn + '</td>' +
+              '<td>' + p.od.toFixed(1) + '</td>' +
+              '<td>' + wt.toFixed(2) + '</td>' +
+              '<td>' + idMm.toFixed(2) + '</td>' +
+              '<td>' + weightKgM.toFixed(2) + '</td>' +
+              '<td>' + volLM.toFixed(2) + '</td>' +
+              '<td><button type="button" class="btn-sm">Cek Aliran</button></td>';
+            tr.querySelector('.btn-sm').addEventListener('click', () => {
+              pipeNpsEl.value = String(idx);
+              pipeSchEl.value = sch;
+              calcPipeSizing();
+              switchTab('pipe-sizing');
+              showToast('Dimuat: NPS ' + p.nps + '" SCH ' + sch);
+            });
+          }
+          asmeBodyEl.appendChild(tr);
+        });
+      }
+
+      pipeSearchEl.addEventListener('input', renderAsmeTable);
+
+      // ============================================================
+      // 9. MODUL 5: TERMAL & LISTRIK
+      // ============================================================
+      function calcThermal() {
+        const qM3h = Math.max(0, safeNum(document.getElementById('thFlow').value, 0));
+        const dt = Math.max(0, safeNum(document.getElementById('thDt').value, 0));
+        const rho = Math.max(1, safeNum(document.getElementById('thRho').value, 997));
+        const cp = Math.max(0.01, safeNum(document.getElementById('thCp').value, 4.186));
+
+        const massKgs = (qM3h * rho) / 3600;
+        const kw = massKgs * cp * dt;
+        const tr = kw / 3.51685284;
+        const kcalh = kw / 0.001163;
+        const btuh = kw / 0.0002930711;
+
+        document.getElementById('outThKw').textContent = fmt(kw, '2') + ' kW';
+        document.getElementById('outThMass').textContent = 'ṁ = ' + fmt(massKgs, '2') + ' kg/s';
+        document.getElementById('outThTr').textContent = fmt(tr, '2') + ' TR';
+        document.getElementById('outThKcal').textContent = fmt(kcalh, '0');
+        document.getElementById('outThBtu').textContent = fmt(btuh, '0') + ' BTU/h';
+      }
+
+      ['thFlow', 'thDt', 'thRho', 'thCp'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcThermal);
+      });
+
+      document.querySelectorAll('#elecModePills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#elecModePills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.elecMode = pill.dataset.mode;
+          const isKw2Amp = state.elecMode === 'kw2amp';
+          document.getElementById('elecInputLabel').textContent = isKw2Amp ? 'Daya Aktif (kW)' : 'Arus Terukur (A)';
+          document.getElementById('elecInputUnit').textContent = isKw2Amp ? 'kW' : 'A';
+          document.getElementById('elecInputVal').value = isKw2Amp ? '30' : '50';
+          calcElec();
+      calcNpsh();
+      populateAirPipeSelect();
+      calcCompAir();
+      renderFlangeTable();
+        });
+      });
+
+      function calcElec() {
+        const phase = safeNum(document.getElementById('elecPhase').value, 3);
+        const volt = safeNum(document.getElementById('elecVolt').value, 400);
+        const val = Math.max(0, safeNum(document.getElementById('elecInputVal').value, 0));
+        const pf = Math.min(1, Math.max(0.1, safeNum(document.getElementById('elecPf').value, 0.85)));
+        const factor = phase === 3 ? Math.sqrt(3) : 1;
+
+        let kw = 0;
+        let amp = 0;
+        if (state.elecMode === 'kw2amp') {
+          kw = val;
+          amp = volt > 0 ? (kw * 1000) / (factor * volt * pf) : 0;
+          document.getElementById('outElecMainLabel').textContent = 'Arus Listrik (I)';
+          document.getElementById('outElecMain').textContent = fmt(amp, '2') + ' A';
+          document.getElementById('outElecSub').textContent = phase + '-Fasa @ ' + volt + ' V';
+        } else {
+          amp = val;
+          kw = (factor * volt * amp * pf) / 1000;
+          document.getElementById('outElecMainLabel').textContent = 'Daya Aktif (P)';
+          document.getElementById('outElecMain').textContent = fmt(kw, '2') + ' kW';
+          document.getElementById('outElecSub').textContent = fmt(kw / 0.7457, '2') + ' HP';
+        }
+
+        const kva = pf > 0 ? kw / pf : 0;
+        const kvar = Math.sqrt(Math.max(0, kva * kva - kw * kw));
+        document.getElementById('outElecKva').textContent = fmt(kva, '2') + ' kVA';
+        document.getElementById('outElecKvar').textContent = 'Reaktif: ' + fmt(kvar, '2') + ' kVAR';
+      }
+
+      ['elecPhase', 'elecVolt', 'elecInputVal', 'elecPf'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcElec);
+        el.addEventListener('change', calcElec);
+      });
+
+      // ============================================================
+      // 9B. MODUL NPSH AVAILABLE VS REQUIRED
+      // ============================================================
+      document.querySelectorAll('#npshConfigPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#npshConfigPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.npshCfg = pill.dataset.cfg;
+          calcNpsh();
+        });
+      });
+
+      function waterVaporPressureBar(tempC) {
+        // Persamaan Antoine standar air (1 - 100 C): log10(P_mmHg) = 8.07131 - 1730.63 / (233.426 + T)
+        const t = Math.min(100, Math.max(1, tempC));
+        const pMmHg = Math.pow(10, 8.07131 - (1730.63 / (233.426 + t)));
+        return pMmHg * 0.001333224;
+      }
+
+      function calcNpsh() {
+        const sg = Math.max(0.05, safeNum(document.getElementById('pumpSg').value, 1));
+        const hs = Math.max(0, safeNum(document.getElementById('npshHs').value, 0));
+        const pSurf = Math.max(0, safeNum(document.getElementById('npshPsurf').value, 1.013));
+        const temp = safeNum(document.getElementById('npshTemp').value, 30);
+        const hfs = Math.max(0, safeNum(document.getElementById('npshHfs').value, 0));
+        const npshr = Math.max(0, safeNum(document.getElementById('npshReq').value, 3.0));
+        const manualPvRaw = document.getElementById('npshPvManual').value.trim();
+
+        const pvBar = manualPvRaw !== '' ? Math.max(0, safeNum(manualPvRaw, 0)) : waterVaporPressureBar(temp);
+        const pHeadM = ((pSurf - pvBar) * 100) / (9.80665 * sg);
+        const signedHs = state.npshCfg === 'flooded' ? hs : -hs;
+        const npsha = pHeadM + signedHs - hfs;
+        const margin = npsha - npshr;
+        const ratio = npshr > 0 ? npsha / npshr : 0;
+
+        document.getElementById('outNpsha').textContent = fmt(npsha, '2') + ' m';
+        document.getElementById('outNpshPv').textContent = 'P_v = ' + fmt(pvBar, '4') + ' bar abs';
+        document.getElementById('outNpshMargin').textContent = (margin >= 0 ? '+' : '') + fmt(margin, '2') + ' m';
+        document.getElementById('outNpshRatio').textContent = npshr > 0 ? ('Rasio ' + fmt(ratio, '2') + '× NPSHr') : 'NPSHr = 0';
+
+        const badge = document.getElementById('npshStatusBadge');
+        if (margin >= 1.0) {
+          badge.className = 'status-badge status-ok';
+          badge.textContent = 'Aman (Margin ≥ 1.0 m)';
+        } else if (margin >= 0.5) {
+          badge.className = 'status-badge status-warn';
+          badge.textContent = 'Margin Tipis (0.5–1.0 m)';
+        } else {
+          badge.className = 'status-badge status-danger';
+          badge.textContent = 'Risiko Kavitasi!';
+        }
+      }
+
+      ['npshHs', 'npshPsurf', 'npshTemp', 'npshHfs', 'npshReq', 'npshPvManual'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calcNpsh);
+      });
+
+      // ============================================================
+      // 9C. MODUL SIZING PIPA UDARA TEKAN (COMPRESSED AIR)
+      // ============================================================
+      const airNpsEl = document.getElementById('airNps');
+      const airSchEl = document.getElementById('airSch');
+
+      function populateAirPipeSelect() {
+        airNpsEl.innerHTML = '';
+        ASME_PIPES.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = 'NPS ' + p.nps + '" (DN ' + p.dn + ' · OD ' + p.od + ' mm)';
+          airNpsEl.appendChild(opt);
+        });
+        airNpsEl.value = '8'; // Default NPS 4" (DN 100)
+      }
+
+      function computeAirPipe(pipeObj, schKey, qFadM3s, pOpBarg, tempC, lengthM) {
+        const wt = pipeObj.sch[schKey];
+        if (!wt) return null;
+        const idMm = pipeObj.od - 2 * wt;
+        if (idMm <= 0) return null;
+        const idM = idMm / 1000;
+        const area = Math.PI * idM * idM / 4;
+
+        const pAbs = pOpBarg + 1.01325; // bar abs
+        const tK = tempC + 273.15;
+        const rhoAct = 1.204 * (pAbs / 1.01325) * (293.15 / tK);
+        const qActM3s = qFadM3s * (1.01325 / pAbs) * (tK / 293.15);
+        const vel = area > 0 ? qActM3s / area : 0;
+
+        const muAir = 1.85e-5; // Pa.s
+        const re = muAir > 0 ? (rhoAct * vel * idM) / muAir : 0;
+
+        let f = 0;
+        if (re > 0 && re < 2300) {
+          f = 64 / re;
+        } else if (re >= 2300) {
+          const relRough = (0.045 / 1000) / idM;
+          const denom = Math.log10((relRough / 3.7) + (5.74 / Math.pow(re, 0.9)));
+          f = 0.25 / (denom * denom);
+        }
+
+        const dpPa = idM > 0 ? f * (lengthM / idM) * (rhoAct * vel * vel / 2) : 0;
+        const dpBar = dpPa / 1e5;
+        const dp100Bar = lengthM > 0 ? (dpBar / lengthM) * 100 : 0;
+        const dpPct = pOpBarg > 0 ? (dpBar / pOpBarg) * 100 : 0;
+
+        let status = { text: 'Ideal Header', cls: 'status-ok' };
+        if (vel === 0) status = { text: 'Tanpa Aliran', cls: 'status-warn' };
+        else if (vel > 15 || dpBar > 0.3) status = { text: 'Terlalu Cepat / ΔP Tinggi', cls: 'status-danger' };
+        else if (vel > 10 || dpBar > 0.15) status = { text: 'Cukup (Cabang)', cls: 'status-warn' };
+
+        return { idMm, wt, rhoAct, qActM3min: qActM3s * 60, vel, re, dpBar, dp100Bar, dpPct, status };
+      }
+
+      function calcCompAir() {
+        const idx = parseInt(airNpsEl.value, 10) || 0;
+        const schKey = airSchEl.value;
+        const fadRaw = Math.max(0, safeNum(document.getElementById('airFad').value, 0));
+        const fadUnit = document.getElementById('airFadUnit').value;
+        const pOp = Math.max(0.5, safeNum(document.getElementById('airPress').value, 7.0));
+        const tempC = safeNum(document.getElementById('airTemp').value, 35);
+        const lenM = Math.max(0, safeNum(document.getElementById('airLen').value, 100));
+
+        let qFadM3s = fadRaw / 60;
+        if (fadUnit === 'nm3h') qFadM3s = fadRaw / 3600;
+        else if (fadUnit === 'cfm') qFadM3s = (fadRaw * 0.02831685) / 60;
+        else if (fadUnit === 'ls') qFadM3s = fadRaw / 1000;
+
+        const pipeObj = ASME_PIPES[idx];
+        const res = computeAirPipe(pipeObj, schKey, qFadM3s, pOp, tempC, lenM);
+
+        document.getElementById('airSpecSubtitle').textContent =
+          'NPS ' + pipeObj.nps + '" (DN ' + pipeObj.dn + ') — SCH ' + schKey + ' @ ' + pOp + ' barg';
+
+        const badge = document.getElementById('airStatusBadge');
+        if (!res) {
+          badge.className = 'status-badge status-warn';
+          badge.textContent = 'SCH ' + schKey + ' tidak tersedia';
+          document.getElementById('outAirVel').textContent = '—';
+          document.getElementById('outAirQact').textContent = 'Pilih SCH 40 atau 80';
+          document.getElementById('outAirDp').textContent = '—';
+          document.getElementById('outAirDpPct').textContent = '—';
+          document.getElementById('outAirRho').textContent = '—';
+          document.getElementById('outAirId').textContent = 'OD ' + pipeObj.od + ' mm';
+          document.getElementById('outAirDp100').textContent = '—';
+          document.getElementById('outAirRe').textContent = '—';
+        } else {
+          badge.className = 'status-badge ' + res.status.cls;
+          badge.textContent = res.status.text;
+          document.getElementById('outAirVel').textContent = fmt(res.vel, '2') + ' m/s';
+          document.getElementById('outAirQact').textContent = 'Q_act = ' + fmt(res.qActM3min, '2') + ' m³/min';
+          document.getElementById('outAirDp').textContent = fmt(res.dpBar, '3') + ' bar';
+          document.getElementById('outAirDpPct').textContent = fmt(res.dpPct, '2') + '% dari P kerja';
+          document.getElementById('outAirRho').textContent = fmt(res.rhoAct, '2') + ' kg/m³';
+          document.getElementById('outAirId').textContent = 'ID ' + fmt(res.idMm, '1') + ' mm';
+          document.getElementById('outAirDp100').textContent = fmt(res.dp100Bar, '3') + ' bar';
+          document.getElementById('outAirRe').textContent = 'Re ' + (res.re > 0 ? res.re.toExponential(2) : '0');
+        }
+
+        const tbody = document.getElementById('airCompareBody');
+        tbody.innerHTML = '';
+        const indices = [idx - 1, idx, idx + 1].filter(i => i >= 0 && i < ASME_PIPES.length);
+        indices.forEach(i => {
+          const p = ASME_PIPES[i];
+          const r = computeAirPipe(p, schKey, qFadM3s, pOp, tempC, lenM);
+          const tr = document.createElement('tr');
+          if (i === idx) tr.className = 'row-active';
+          if (!r) {
+            tr.innerHTML =
+              '<td>NPS ' + p.nps + '" (DN ' + p.dn + ')</td>' +
+              '<td colspan="5" class="left">SCH ' + schKey + ' tidak tersedia pada ukuran ini</td>';
+          } else {
+            tr.innerHTML =
+              '<td>NPS ' + p.nps + '" (DN ' + p.dn + ')</td>' +
+              '<td>' + fmt(r.idMm, '1') + '</td>' +
+              '<td>' + fmt(r.vel, '2') + '</td>' +
+              '<td>' + fmt(r.dpBar, '3') + ' bar</td>' +
+              '<td>' + fmt(r.dpPct, '2') + '%</td>' +
+              '<td class="left"><span class="status-badge ' + r.status.cls + '">' + r.status.text + '</span></td>';
+          }
+          tbody.appendChild(tr);
+        });
+      }
+
+      ['airFad', 'airFadUnit', 'airPress', 'airTemp', 'airLen', 'airNps', 'airSch'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calcCompAir);
+        el.addEventListener('change', calcCompAir);
+      });
+
+      // ============================================================
+      // 9D. MODUL TABEL BAUT FLANGE ASME B16.5
+      // ============================================================
+      const flangeSearchEl = document.getElementById('flangeSearch');
+      const flangeBodyEl = document.getElementById('flangeTableBody');
+
+      document.querySelectorAll('#flangeClassPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#flangeClassPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.flangeCls = pill.dataset.cls;
+          renderFlangeTable();
+        });
+      });
+
+      document.querySelectorAll('#flangeUnitPills .pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#flangeUnitPills .pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.flangeUnit = pill.dataset.unit;
+          renderFlangeTable();
+        });
+      });
+
+      function renderFlangeTable() {
+        const q = (flangeSearchEl.value || '').trim().toLowerCase();
+        const isMm = state.flangeUnit === 'mm';
+        const rows = ASME_FLANGES[state.flangeCls] || [];
+
+        document.getElementById('thFlangeOd').textContent = isMm ? 'Flange OD (mm)' : 'Flange OD (in)';
+        document.getElementById('thFlangeBcd').textContent = isMm ? 'BCD (mm)' : 'BCD (in)';
+        document.getElementById('thFlangeLen').textContent = isMm ? 'Pjg Stud RF (mm)' : 'Pjg Stud RF (in)';
+
+        flangeBodyEl.innerHTML = '';
+        rows.forEach(r => {
+          const wrench = NUT_WRENCH_MAP[r.dia] || { inStr: '-', mm: 0 };
+          const searchStr = (r.nps + ' dn ' + r.dn + ' ' + r.dia + ' ' + wrench.mm + ' ' + wrench.inStr).toLowerCase();
+          if (q && !searchStr.includes(q)) return;
+
+          const odVal = isMm ? (r.odIn * 25.4).toFixed(1) : r.odIn.toFixed(2);
+          const bcdVal = isMm ? (r.bcdIn * 25.4).toFixed(1) : r.bcdIn.toFixed(2);
+          const lenMm = Math.round((r.lenIn * 25.4) / 5) * 5;
+          const lenVal = isMm ? String(lenMm) : r.lenIn.toFixed(2);
+          const wrenchTxt = isMm ? (wrench.mm + ' mm (' + wrench.inStr + ')') : (wrench.inStr + ' (' + wrench.mm + ' mm)');
+
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + r.nps + '"</strong> <span style="color:var(--text-soft);font-size:0.75rem;">DN ' + r.dn + '</span></td>' +
+            '<td>' + odVal + '</td>' +
+            '<td>' + bcdVal + '</td>' +
+            '<td>' + r.qty + ' pcs</td>' +
+            '<td>' + r.dia + '"</td>' +
+            '<td>' + lenVal + '</td>' +
+            '<td>' + wrenchTxt + '</td>' +
+            '<td><button type="button" class="btn-sm">Salin</button></td>';
+          tr.querySelector('.btn-sm').addEventListener('click', () => {
+            const spec = 'Flange NPS ' + r.nps + '" (DN ' + r.dn + ') ASME B16.5 Cl.' + state.flangeCls + ' RF: ' +
+              r.qty + ' pcs Stud ' + r.dia + '" × ' + r.lenIn.toFixed(2) + '" (' + lenMm + ' mm) | Kunci Nut ' +
+              wrench.inStr + ' (' + wrench.mm + ' mm) | BCD ' + (r.bcdIn * 25.4).toFixed(1) + ' mm';
+            copyText(spec);
+          });
+          flangeBodyEl.appendChild(tr);
+        });
+      }
+
+      flangeSearchEl.addEventListener('input', renderFlangeTable);
+
+      // ============================================================
+      // 10. INISIALISASI AWAL
+      // ============================================================
+      renderConvCategoryPills();
+      populateConvUnits();
+      renderConvResults();
+      calcPump();
+      populatePipeSelect();
+      calcPipeSizing();
+      renderAsmeTable();
+      calcThermal();
+      calcElec();
+
+      const savedTab = loadPref('tab', 'converter');
+      if (document.getElementById('panel-' + savedTab)) {
+        switchTab(savedTab);
+      }
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
